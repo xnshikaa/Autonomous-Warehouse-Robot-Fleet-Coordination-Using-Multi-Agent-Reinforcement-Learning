@@ -1,30 +1,30 @@
-"""
-Render entrypoint for the Warehouse MARL WebSocket backend.
+"""Entry point for the hosted warehouse simulator."""
 
-Exposes the FastAPI app as `app` for uvicorn.
-Reads checkpoint paths from environment variables set in Render dashboard:
-  QMIX_CHECKPOINT_N5   – path to qmix_n5 checkpoint file  (optional)
-  QMIX_CHECKPOINT_N10  – path to qmix_n10 checkpoint file (optional)
-  QMIX_CHECKPOINT_N20  – path to qmix_n20 checkpoint file (optional)
-  IQL_CHECKPOINT_N5    – path to iql_n5 checkpoint dir    (optional)
-  IQL_CHECKPOINT_N10   – path to iql_n10 checkpoint dir   (optional)
-  IQL_CHECKPOINT_N20   – path to iql_n20 checkpoint dir   (optional)
-
-Without checkpoints the backend runs in Rule-Based mode (always available).
-"""
-
+import json
 import os
-import sys
-import logging
+from pathlib import Path
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(name)s  %(message)s")
-logger = logging.getLogger("render_backend")
-
-# Ensure project root is on sys.path so src.* imports work
-sys.path.insert(0, os.path.dirname(__file__))
+import torch
 
 from src.api.warehouse_backend import create_app
 
-logger.info("Creating warehouse FastAPI application…")
-app = create_app(policy_source="auto")
-logger.info("Warehouse backend ready — WebSocket endpoint: /ws")
+ROOT = Path(__file__).resolve().parent
+
+
+def create_hosted_app():
+    # A small CPU instance serves inference only. Avoid OpenMP thread fan-out.
+    torch.set_num_threads(int(os.environ.get("WAREHOUSE_TORCH_THREADS", "1")))
+    for algorithm in ("qmix", "iql"):
+        for fleet in (5, 10, 20):
+            key = f"{algorithm.upper()}_CHECKPOINT_N{fleet}"
+            if key not in os.environ:
+                manifest = ROOT / "results" / "project25_validation" / f"{algorithm}_n{fleet}.json"
+                selection = json.loads(manifest.read_text(encoding="utf-8"))
+                checkpoint = ROOT / selection["selected_checkpoint"]
+                if not checkpoint.exists():
+                    raise FileNotFoundError(f"Missing {algorithm} N={fleet} checkpoint: {checkpoint.name}")
+                os.environ[key] = str(checkpoint)
+    return create_app(policy_source="auto")
+
+
+app = create_hosted_app()
