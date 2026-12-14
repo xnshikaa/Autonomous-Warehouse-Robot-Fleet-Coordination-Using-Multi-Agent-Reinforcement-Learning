@@ -50,3 +50,9 @@
   letter-spacing: .01em;
 }
 .demo-banner strong { color: #edf4f0; }
+.home { background:#38bdf8; }
+.task-list { display:grid; gap:.2rem; max-height:14rem; overflow:auto; font-size:.8rem; font-variant-numeric:tabular-nums; }
+.task-row { display:grid; grid-template-columns:3rem 5.5rem 2.8rem 1fr; gap:.3rem; padding:.2rem .35rem; border-radius:.3rem; background:#101a1e; }
+.task-row.pending { border-left:3px solid #94a3b8; } .task-row.assigned { border-left:3px solid #f59e0b; }
+.task-row.picked_up { border-left:3px solid #38bdf8; } .task-row.failed { border-left:3px solid #ef4444; }
+.event-list { font-size:.78rem; max-height:10rem; overflow:auto; padding-left:1rem; }

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_WAREHOUSE_WS_URL?: string;
+  readonly VITE_BACKEND_URL?: string;
 }
 
 interface ImportMeta {

@@ -1,7 +1,7 @@
 """Optuna hyperparameter study for QMIX on validation scenarios only.
 
-Each trial trains a fresh QMIX learner for ``--episodes`` episodes (default 400,
-~67x the 6-episode budget of the earlier study) and scores it on validation
+Each trial trains a fresh QMIX learner for ``--episodes`` episodes (default 300,
+50x the 6-episode budget of the earlier study) and scores it on validation
 scenarios 0..19 at the last three evaluation points (mean completion, which
 rewards stable policies rather than one lucky checkpoint). Test scenarios are
 never generated here. Top configurations are re-checked with extra seeds on a
@@ -31,13 +31,15 @@ BASE = {"algorithm": "QMIX", "fleet_size": 5, "eval_every": 50, "checkpoint_ever
 
 
 def sample(trial: optuna.Trial) -> dict:
+    """Search space v2: replay ratio, discount and target schedule were the stability drivers
+    found in the diagnostic runs (runs/diag), so they are searched alongside the learning rate."""
     return {
         "lr": trial.suggest_float("lr", 1e-4, 1e-3, log=True),
-        "target_update": trial.suggest_categorical("target_update", [500, 1000, 2000, 4000]),
+        "gamma": trial.suggest_categorical("gamma", [0.9, 0.95, 0.99]),
+        "train_every": trial.suggest_categorical("train_every", [1, 2, 4, 8]),
+        "target_update": trial.suggest_categorical("target_update", [250, 500, 1000, 2000]),
+        "batch_size": trial.suggest_categorical("batch_size", [64, 128, 256]),
         "mixing_hidden": trial.suggest_categorical("mixing_hidden", [16, 32, 64]),
-        "batch_size": trial.suggest_categorical("batch_size", [32, 64, 128]),
-        "gamma": trial.suggest_categorical("gamma", [0.95, 0.99]),
-        "agent_hidden": trial.suggest_categorical("agent_hidden", [64, 128, 256]),
     }
 
 
@@ -85,7 +87,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--study", type=Path, required=True)
     p.add_argument("--trials", type=int, default=4)
-    p.add_argument("--episodes", type=int, default=400)
+    p.add_argument("--episodes", type=int, default=300)
     p.add_argument("--worker", type=int, default=0)
     p.add_argument("--confirm", action="store_true")
     a = p.parse_args()
@@ -94,7 +96,7 @@ def main() -> None:
     root.mkdir(parents=True, exist_ok=True)
     storage = f"sqlite:///{a.study}"
     sampler = optuna.samplers.TPESampler(seed=20261214 + a.worker, n_startup_trials=8)
-    study = optuna.create_study(study_name="fleet_v2_qmix_n5", storage=storage, direction="maximize",
+    study = optuna.create_study(study_name="fleet_v2_qmix_n5_v2", storage=storage, direction="maximize",
                                 sampler=sampler, load_if_exists=True)
     if a.confirm:
         print(json.dumps(confirm(study, root, top=3, seeds=[7, 8], episodes=a.episodes), indent=2))

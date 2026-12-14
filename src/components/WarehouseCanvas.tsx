@@ -28,6 +28,10 @@ export function WarehouseCanvas(props: WarehouseCanvasProps) {
       return;
     }
     controller.current = scene;
+    // Read-only hook used by the end-to-end tests to compare rendered robots with backend state.
+    (window as unknown as { __warehouseDebug?: unknown }).__warehouseDebug = {
+      robots: () => scene.robotSystem.debugPositions(),
+    };
     scene.onRobotSelected = id => callbacks.current.onRobotSelect(id);
     callbacks.current.onControllerReady(scene);
     return () => {

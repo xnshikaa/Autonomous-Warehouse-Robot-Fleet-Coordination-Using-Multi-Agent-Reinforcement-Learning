@@ -2,123 +2,73 @@ import * as THREE from 'three';
 import { disposeSceneObjects } from './disposeSceneObjects';
 import { GRID_SIZE, CELL_SIZE, gridToWorld } from './gridConfig';
 
+export interface StationLayout {
+  docks: [number, number][];
+  pickup_stations: [number, number][];
+  starts: [number, number][];
+  obstacles: [number, number][];
+}
+
+/**
+ * Floor zones driven entirely by the backend layout: delivery docks, pickup
+ * stations, robot home/parking cells, packing tables and the worker corridor.
+ */
 export class ZoneSystem {
   public group: THREE.Group;
+  private stations = new THREE.Group();
 
   constructor(scene: THREE.Scene) {
     this.group = new THREE.Group();
     this.group.name = 'ZoneSystem';
-
-    this.createDispatchZone();
-    this.createChargingStation();
-
-
+    this.stations.name = 'Stations';
+    this.group.add(this.stations);
     scene.add(this.group);
   }
 
-  /**
-   * 1. Loading & Dispatch Zone (Delivery locations D01 - D04)
-   */
-  private createDispatchZone(): void {
-    const dispatchGroup = new THREE.Group();
-    dispatchGroup.name = 'DispatchZone';
-
-    const dispatchCols = [3, 7, 11, 15];
-    const dispatchRow = 18;
-
-    dispatchCols.forEach((col, idx) => {
-      const worldPos = gridToWorld(col, dispatchRow);
-
-      // Floor target pad (Green glowing border)
-      const padGeo = new THREE.PlaneGeometry(CELL_SIZE * 0.9, CELL_SIZE * 0.9);
-      const padMat = new THREE.MeshStandardMaterial({
-        color: 0x10b981,
-        roughness: 0.3,
-        metalness: 0.4,
-        emissive: 0x10b981,
-        emissiveIntensity: 0.25,
-        transparent: true,
-        opacity: 0.85
-      });
-
-      const padMesh = new THREE.Mesh(padGeo, padMat);
-      padMesh.rotation.x = -Math.PI / 2;
-      padMesh.position.set(worldPos.x, 0.02, worldPos.z);
-      dispatchGroup.add(padMesh);
-
-      // Delivery ID Signage D01, D02...
-      this.createZoneSign(`D0${idx + 1}`, new THREE.Vector3(worldPos.x, 0.03, worldPos.z), 0x10b981);
-
-      // Roller Conveyor Belt structure behind delivery pad
-      const conveyorGeo = new THREE.BoxGeometry(CELL_SIZE * 0.85, 0.4, 0.8);
-      const conveyorMat = new THREE.MeshStandardMaterial({
-        color: 0x334155,
-        metalness: 0.8,
-        roughness: 0.2
-      });
-      const conveyorMesh = new THREE.Mesh(conveyorGeo, conveyorMat);
-      conveyorMesh.position.set(worldPos.x, 0.2, gridToWorld(col, GRID_SIZE).z);
-      conveyorMesh.castShadow = true;
-      dispatchGroup.add(conveyorMesh);
+  public updateStations(layout: StationLayout): void {
+    disposeSceneObjects(this.stations);
+    this.stations.clear();
+    const pad = (cell: [number, number], color: number, opacity: number, size = 0.9) => {
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(CELL_SIZE * size, CELL_SIZE * size),
+        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, transparent: true,
+          opacity, roughness: 0.3, metalness: 0.4 }),
+      );
+      const p = gridToWorld(cell[0], cell[1]);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(p.x, 0.02, p.z);
+      this.stations.add(mesh);
+    };
+    layout.docks.forEach((cell, i) => {
+      pad(cell, 0x10b981, 0.85);
+      const p = gridToWorld(cell[0], cell[1]);
+      this.createZoneSign(`D${i + 1}`, new THREE.Vector3(p.x, 0.03, p.z), 0x10b981, this.stations);
+      const conveyor = new THREE.Mesh(new THREE.BoxGeometry(CELL_SIZE * 0.85, 0.4, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.2 }));
+      conveyor.position.set(p.x, 0.2, gridToWorld(cell[0], cell[1] + 1).z - CELL_SIZE * 0.3);
+      conveyor.castShadow = true;
+      this.stations.add(conveyor);
     });
-
-    // Overview Header Sign for Dispatch
-    const mainPos = gridToWorld(9, 19);
-    this.createHeaderSign('DISPATCH & DELIVERY BAY', new THREE.Vector3(mainPos.x, 3.5, mainPos.z + 1.5), 0x10b981);
-
-    this.group.add(dispatchGroup);
-  }
-
-  /**
-   * 2. Robot Charging Station (Charging slots C01 - C05)
-   */
-  private createChargingStation(): void {
-    const chargingGroup = new THREE.Group();
-    chargingGroup.name = 'ChargingStation';
-
-    const chargingCols = [2, 6, 10, 14, 18];
-    const chargingRow = 0;
-
-    chargingCols.forEach((col, idx) => {
-      const worldPos = gridToWorld(col, chargingRow);
-
-      // Inductive Charging Floor Pad (Cyan/Blue status glow)
-      const padGeo = new THREE.RingGeometry(0.4, 0.75, 16);
-      const padMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.9
-      });
-
-      const padMesh = new THREE.Mesh(padGeo, padMat);
-      padMesh.rotation.x = -Math.PI / 2;
-      padMesh.position.set(worldPos.x, 0.02, worldPos.z);
-      chargingGroup.add(padMesh);
-
-      // Vertical Charging Docking Tower
-      const dockGeo = new THREE.BoxGeometry(0.4, 1.2, 0.4);
-      const dockMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        metalness: 0.9,
-        roughness: 0.2,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 0.3
-      });
-
-      const dockMesh = new THREE.Mesh(dockGeo, dockMat);
-      dockMesh.position.set(worldPos.x, 0.6, gridToWorld(col, -1).z);
-      dockMesh.castShadow = true;
-      chargingGroup.add(dockMesh);
-
-      this.createZoneSign(`C0${idx + 1}`, new THREE.Vector3(worldPos.x, 0.03, worldPos.z), 0x38bdf8);
+    layout.pickup_stations.forEach(cell => pad(cell, 0xf59e0b, 0.35, 0.7));
+    layout.starts.forEach(cell => {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.7, 20),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
+      const p = gridToWorld(cell[0], cell[1]);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(p.x, 0.025, p.z);
+      this.stations.add(ring);
     });
-
-    // Overview Header Sign for Charging Station
-    const mainPos = gridToWorld(9, 0);
-    this.createHeaderSign('ROBOT CHARGING STATION', new THREE.Vector3(mainPos.x, 3.5, mainPos.z - 1.5), 0x38bdf8);
-
-    this.group.add(chargingGroup);
+    const tableMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.5 });
+    layout.obstacles.forEach(cell => {
+      const table = new THREE.Mesh(new THREE.BoxGeometry(CELL_SIZE * 0.95, 0.9, CELL_SIZE * 0.95), tableMat);
+      const p = gridToWorld(cell[0], cell[1]);
+      table.position.set(p.x, 0.45, p.z);
+      table.castShadow = true;
+      table.receiveShadow = true;
+      this.stations.add(table);
+    });
+    const bay = gridToWorld(9, GRID_SIZE - 1);
+    this.createHeaderSign('DELIVERY DOCKS', new THREE.Vector3(bay.x, 3.5, bay.z + 1.5), 0x10b981, this.stations);
   }
 
   /**
@@ -179,7 +129,7 @@ export class ZoneSystem {
     this.group.add(safetyGroup);
   }
 
-  private createZoneSign(text: string, pos: THREE.Vector3, hexColor: number): void {
+  private createZoneSign(text: string, pos: THREE.Vector3, hexColor: number, parent: THREE.Group = this.group): void {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
     canvas.height = 128;
@@ -206,10 +156,10 @@ export class ZoneSystem {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), mat);
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.copy(pos);
-    this.group.add(mesh);
+    parent.add(mesh);
   }
 
-  private createHeaderSign(text: string, pos: THREE.Vector3, hexColor: number): void {
+  private createHeaderSign(text: string, pos: THREE.Vector3, hexColor: number, parent: THREE.Group = this.group): void {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 64;
@@ -239,6 +189,6 @@ export class ZoneSystem {
 
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 0.875), mat);
     mesh.position.copy(pos);
-    this.group.add(mesh);
+    parent.add(mesh);
   }
 }

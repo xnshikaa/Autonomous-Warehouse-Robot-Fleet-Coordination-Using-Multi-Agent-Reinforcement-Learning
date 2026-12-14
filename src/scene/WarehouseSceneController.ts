@@ -91,11 +91,13 @@ export class WarehouseSceneController {
 
   public updateState(state: WarehouseState): void {
     const cells = state.layout?.human_corridors.cells ?? [];
-    const layoutSignature = JSON.stringify([state.shelves, cells]);
+    const stations = state.layout?.stations;
+    const layoutSignature = JSON.stringify([state.shelves, cells, stations]);
     if (layoutSignature !== this.layoutSignature) {
       this.layoutSignature = layoutSignature;
       this.shelfSystem.updateLayout(state.shelves);
       this.zoneSystem.updateCorridor(cells);
+      if (stations) this.zoneSystem.updateStations(stations);
     }
     const newEpisode = this.episode !== state.episode || this.streamId !== state.streamId;
     if (newEpisode) {

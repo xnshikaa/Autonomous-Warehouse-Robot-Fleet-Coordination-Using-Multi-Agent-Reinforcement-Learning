@@ -3,7 +3,7 @@ import { disposeSceneObjects } from './disposeSceneObjects';
 import gsap from 'gsap';
 import { AMRModel } from './AMRModel';
 import { RobotState } from '../types/warehouse';
-import { gridToWorld } from './gridConfig';
+import { gridToWorld, worldToGrid } from './gridConfig';
 
 interface RobotAnimationState {
   targetPos: THREE.Vector3;
@@ -102,6 +102,20 @@ export class RobotSystem {
         this.animMap.delete(id);
       }
     });
+  }
+
+  /** For verification: rendered (interpolated) and committed grid cell of every robot. */
+  public debugPositions(): Record<string, { rendered: [number, number]; committed: [number, number]; settled: boolean }> {
+    const out: Record<string, { rendered: [number, number]; committed: [number, number]; settled: boolean }> = {};
+    this.robotMap.forEach((amr, id) => {
+      const anim = this.animMap.get(id)!;
+      out[id] = {
+        rendered: worldToGrid(amr.mesh.position),
+        committed: worldToGrid(anim.targetPos),
+        settled: amr.mesh.position.distanceTo(new THREE.Vector3(anim.targetPos.x, amr.mesh.position.y, anim.targetPos.z)) < 1e-3,
+      };
+    });
+    return out;
   }
 
   public getRobotMesh(id: string): THREE.Group | null {

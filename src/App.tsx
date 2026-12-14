@@ -1,218 +1,102 @@
-import { useEffect, useRef, useState } from 'react';
-import { Camera, Pause, Play, RotateCcw, Wifi, WifiOff, Settings } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Camera, Pause, Play, RotateCcw, Wifi, WifiOff } from 'lucide-react';
 import { WarehouseCanvas } from './components/WarehouseCanvas';
-import { LiveAlgorithm, PythonWebSocketProvider, WarehouseFeed, getDefaultWsUrl } from './api/PythonWebSocketProvider';
-import { DemoStateProvider } from './state/DemoStateProvider';
+import { Algorithm, ClientSnapshot, FleetClient, FleetFrame } from './api/fleetClient';
+import { frameToWarehouseState } from './api/fleetAdapter';
 import { WarehouseSceneController } from './scene/WarehouseSceneController';
 import { PathVisibilityMode } from './scene/PathSystem';
-import { WarehouseState } from './types/warehouse';
 import './warehouse-dashboard.css';
 
-const algorithms: LiveAlgorithm[] = ['QMIX', 'IQL', 'Rule-Based'];
-
-function format(value: number | null | undefined, decimals = 0) {
-  return value == null ? '—' : value.toFixed(decimals);
-}
-
-type Mode = 'demo' | 'live';
+const fmt = (v: number | null | undefined, d = 0) => (v == null ? '—' : v.toFixed(d));
+const pct = (v: number | null | undefined) => (v == null ? '—' : `${(v * 100).toFixed(1)}%`);
+const SPEEDS = [1, 2, 4, 8, 16];
+const ALGORITHMS: Algorithm[] = ['QMIX', 'IQL', 'Rule-Based'];
+const STATUS_LABEL: Record<FleetFrame['status'], string> = {
+  ready: 'Ready', running: 'Running', paused: 'Paused', finished: 'Episode finished', error: 'Error',
+};
+const robotName = (id: number) => `R${String(id + 1).padStart(2, '0')}`;
 
 export default function App() {
-  const wsProvider = useRef<PythonWebSocketProvider | null>(null);
-  const demoProvider = useRef<DemoStateProvider | null>(null);
+  const client = useRef<FleetClient | null>(null);
   const scene = useRef<WarehouseSceneController | null>(null);
-
-  const [wsUrl, setWsUrl] = useState<string>(getDefaultWsUrl());
-  const [showEndpointSettings, setShowEndpointSettings] = useState(false);
-  const [endpointInput, setEndpointInput] = useState(getDefaultWsUrl());
-
-  // Live feed from WebSocket (null = not connected / not available)
-  const [wsFeed, setWsFeed] = useState<WarehouseFeed | null>(null);
-  // Demo state from JS simulation engine
-  const [demoState, setDemoState] = useState<WarehouseState | null>(null);
-  // Current mode — starts as 'demo', switches to 'live' when WS connects
-  const [mode, setMode] = useState<Mode>('demo');
-
+  const [snap, setSnap] = useState<ClientSnapshot | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [following, setFollowing] = useState<string | null>(null);
-  const [pathMode, setPathMode] = useState<PathVisibilityMode>('ALL');
-  const [demoPaused, setDemoPaused] = useState(false);
-  const [demoSpeed, setDemoSpeed] = useState(1);
-  const [demoFleetSize, setDemoFleetSize] = useState(5);
+  const [pathMode, setPathMode] = useState<PathVisibilityMode>('OFF');
 
-  // Start the demo simulation immediately — always works without a server
   useEffect(() => {
-    const provider = new DemoStateProvider(demoFleetSize);
-    demoProvider.current = provider;
-    const unsub = provider.subscribe(state => setDemoState(state));
-    return () => {
-      unsub();
-      provider.dispose();
-      demoProvider.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const c = new FleetClient(setSnap);
+    client.current = c;
+    return () => c.dispose();
   }, []);
 
-  // Attempt WebSocket backend connection; continuously reconnect in background
-  useEffect(() => {
-    let mounted = true;
-    wsProvider.current?.dispose();
-
-    const provider = new PythonWebSocketProvider(feed => {
-      if (!mounted) return;
-      setWsFeed(feed);
-      if (feed.connection === 'live') {
-        setMode('live');
-      } else if (feed.connection === 'disconnected') {
-        setMode('demo');
-      }
-    }, wsUrl);
-
-    wsProvider.current = provider;
-
-    return () => {
-      mounted = false;
-      provider.dispose();
-      wsProvider.current = null;
-    };
-  }, [wsUrl]);
-
-  // ── Active state (live or demo) ──────────────────────────────────────────
-  const state = mode === 'live' ? wsFeed?.state ?? demoState : demoState;
-  const feed = wsFeed ?? { state: null, connection: 'disconnected' as const, error: null, pending: false };
-  const live = mode === 'live' && feed.connection === 'live';
-  const interactive = live && !feed.pending;
+  const frame = snap?.frame ?? null;
+  const layout = snap?.config?.layout ?? null;
+  const state = useMemo(
+    () => (frame && layout ? frameToWarehouseState(frame, layout, 1 / frame.speed) : null),
+    [frame, layout],
+  );
+  const live = snap?.connection === 'live';
+  const m = frame?.metrics;
+  const availability = snap?.config?.availability ?? [];
+  const isAvailable = (algorithm: Algorithm, n: number) =>
+    availability.some(a => a.algorithm === algorithm && a.fleetSize === n && a.available);
+  const reasonFor = (algorithm: Algorithm, n: number) =>
+    availability.find(a => a.algorithm === algorithm && a.fleetSize === n)?.reason ?? undefined;
 
   const selectedRobot = state?.robots.find(r => r.id === selected);
-  const selectedTask = state?.tasks.find(t => t.id === selectedRobot?.taskId)
-    ?? state?.tasks.find(t => selectedRobot && t.assignedRobotId === selectedRobot.id);
+  const rawRobot = frame?.state.robots.find(r => robotName(r.id) === selected);
+  const tasks = frame?.state.tasks ?? [];
+  const byStatus = (s: string) => tasks.filter(t => t.status === s).length;
+  const send = (cmd: Parameters<FleetClient['send']>[0]) => client.current?.send(cmd);
 
-  const status = !state ? 'Starting simulation…'
-    : state.simulationFinished ? 'Episode complete'
-    : (state.simulationPaused || demoPaused) ? 'Paused'
-    : 'Running';
+  const connectionLabel = !snap ? 'Starting…'
+    : { live: 'Live backend', connecting: 'Connecting to backend…', reconnecting: 'Reconnecting…', offline: 'Backend offline' }[snap.connection];
 
-  const connectionLabel = mode === 'live'
-    ? { live: 'Live backend', stale: 'Stale telemetry', connecting: 'Connecting', disconnected: 'Reconnecting' }[feed.connection]
-    : feed.connection === 'connecting' ? 'Demo mode · connecting backend…' : 'Demo mode (standalone)';
+  const kpis: [string, string][] = m ? [
+    ['Delivered', `${m.delivered} / ${m.tasks}`],
+    ['Completion', pct(m.completion_rate)],
+    ['Picked up', fmt(m.picked_up)],
+    ['Avg. delivery time', m.avg_delivery_time == null ? '—' : `${fmt(m.avg_delivery_time, 1)} steps`],
+    ['Throughput / 100 steps', fmt(m.throughput_per_100_steps, 2)],
+    ['Avg. path length', m.avg_path_length == null ? '—' : `${fmt(m.avg_path_length, 1)} cells`],
+    ['Physical collisions', fmt(m.physical_collisions)],
+    ['Safety interventions', fmt(m.safety_interventions)],
+    ['Corridor entries blocked', fmt(m.corridor_attempts_blocked)],
+    ['Robot conflicts', fmt(m.conflict_events)],
+    ['Waiting robot-steps', fmt(m.wait_steps)],
+    ['Stuck robot events', fmt(m.stuck_events)],
+  ] : [];
 
-  const metrics = state?.metrics;
-  const checkpoint = state?.policy?.checkpointPath;
-  const checkpointName = checkpoint?.split(/[\\\/]/).slice(-2).join(' / ');
-  const kpis = [
-    ['Tasks completed', metrics ? format(metrics.completedTasks) : '—'],
-    ['Pickups', format(metrics?.pickups)],
-    ['Completion', metrics?.completionRate == null ? '—' : format(metrics.completionRate * 100, 1) + '%'],
-    ['Avg. delivery', metrics?.averageDeliveryTimeSteps == null ? '—' : format(metrics.averageDeliveryTimeSteps, 1) + ' steps'],
-    ['Tasks / 100 steps', format(metrics?.throughputPer100Steps, 1)],
-    ['Physical collisions', format(metrics?.physicalCollisions)],
-    ['Safety conflicts', format(metrics?.safetyConflictEvents)],
-    ['Blocked move groups', format(metrics?.blockedConflictGroups)],
-    ['Safety overrides', format(metrics?.safetyOverrides)],
-    ['Blocked moves', format(metrics?.blockedMoves)],
-    ['Idle robots', format(metrics?.idleRobots)],
-  ];
-
-  // ── Demo mode control helpers ────────────────────────────────────────────
-  const handleDemoPause = () => {
-    if (demoPaused) demoProvider.current?.resume();
-    else demoProvider.current?.pause();
-    setDemoPaused(p => !p);
-  };
-
-  const handleDemoReset = () => { demoProvider.current?.reset(); };
-
-  const handleDemoSpeed = (speed: number) => {
-    setDemoSpeed(speed);
-    demoProvider.current?.setSpeed(speed);
-  };
-
-  const handleDemoFleet = (size: number) => {
-    setDemoFleetSize(size);
-    demoProvider.current?.setFleetSize(size);
-  };
-
-  // ── Live mode control helpers ────────────────────────────────────────────
-  const handleLivePause = () => {
-    wsProvider.current?.send({ type: state?.simulationPaused ? (state.timestep ? 'resume' : 'start') : 'pause' });
-  };
-  const handleLiveReset = () => { wsProvider.current?.send({ type: 'reset' }); };
-
-  const handleSaveEndpoint = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = endpointInput.trim();
-    if (trimmed) {
-      localStorage.setItem('warehouse_ws_url', trimmed);
-      setWsUrl(trimmed);
-      setShowEndpointSettings(false);
-    }
-  };
+  const fleetSize = frame?.fleetSize ?? 5;
+  const algorithm = frame?.algorithm ?? 'QMIX';
+  const policy = frame?.policy;
 
   return (
     <main className="control-room">
       <header className="control-header">
         <h1>Autonomous Warehouse Robot Fleet Coordination Using Multi-Agent Reinforcement Learning</h1>
         <div className="header-signals">
-          <span className={live ? 'live-signal' : 'warning-signal'} title={`WebSocket Target: ${wsUrl}`}>
+          <span className={live ? 'live-signal' : 'warning-signal'} title={snap?.backendUrl || 'no backend configured'} data-testid="connection">
             {live ? <Wifi size={12} style={{ display: 'inline', marginRight: 4 }} /> : <WifiOff size={12} style={{ display: 'inline', marginRight: 4 }} />}
             {connectionLabel}
           </span>
-          <button
-            type="button"
-            className="settings-icon-btn"
-            title="Configure backend WebSocket URL"
-            onClick={() => setShowEndpointSettings(s => !s)}
-            style={{ background: 'transparent', border: 'none', color: '#cddbd8', cursor: 'pointer', padding: '0 4px', display: 'flex', alignItems: 'center' }}>
-            <Settings size={15} />
-          </button>
-          {state && <span>{state.algorithm} · {state.robots.length} {state.robots.length === 1 ? 'robot' : 'robots'} · {status}</span>}
+          {frame && <span data-testid="run-summary">{frame.algorithm} · {frame.fleetSize} robots · {STATUS_LABEL[frame.status]}</span>}
         </div>
       </header>
 
-      {/* Demo mode banner */}
-      {mode === 'demo' && (
+      {snap?.notice && (
         <div className="demo-banner" role="status">
-          🤖 <strong>In-Browser 3D MARL Simulation</strong> — Running locally on this device.
-          {feed.connection === 'connecting' ? ' Connecting to backend server…' : ' Connects automatically when backend server is online.'}
-          <button
-            type="button"
-            onClick={() => setShowEndpointSettings(s => !s)}
-            style={{ marginLeft: 12, background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.2)', color: '#edf4f0', borderRadius: 4, padding: '2px 8px', fontSize: '0.78rem', cursor: 'pointer' }}>
-            {showEndpointSettings ? 'Hide URL' : 'Backend Settings'}
-          </button>
+          {snap.notice} <button type="button" onClick={() => client.current?.dismissNotice()}>Dismiss</button>
         </div>
-      )}
-
-      {/* Backend Settings Dialog */}
-      {showEndpointSettings && (
-        <form onSubmit={handleSaveEndpoint} style={{ background: '#0e1c22', borderBottom: '1px solid #1e3a47', padding: '8px 16px', display: 'flex', gap: 8, alignItems: 'center', fontSize: '0.84rem' }}>
-          <label style={{ color: '#8be8c3' }}>Backend WebSocket URL:</label>
-          <input
-            type="text"
-            value={endpointInput}
-            onChange={e => setEndpointInput(e.target.value)}
-            style={{ flex: 1, maxWidth: 450, background: '#162730', color: '#fff', border: '1px solid #2b4c5b', padding: '4px 8px', borderRadius: 4, fontSize: '0.82rem' }}
-            placeholder="wss://marl-warehouse-backend.onrender.com/ws or ws://127.0.0.1:8000/ws"
-          />
-          <button type="submit" style={{ background: '#8be8c3', color: '#09151b', border: 'none', padding: '4px 12px', borderRadius: 4, fontWeight: 'bold', cursor: 'pointer' }}>
-            Connect
-          </button>
-          <button type="button" onClick={() => { setEndpointInput('wss://marl-warehouse-backend.onrender.com/ws'); }} style={{ background: '#223844', color: '#cddbd8', border: 'none', padding: '4px 8px', borderRadius: 4, cursor: 'pointer' }}>
-            Default Render
-          </button>
-          <button type="button" onClick={() => { setEndpointInput('ws://127.0.0.1:8000/ws'); }} style={{ background: '#223844', color: '#cddbd8', border: 'none', padding: '4px 8px', borderRadius: 4, cursor: 'pointer' }}>
-            Localhost
-          </button>
-        </form>
       )}
 
       <div className="control-layout">
         <section className="warehouse-stage" aria-label="3D warehouse">
           <header className="panel-heading">
-            <h2>Warehouse</h2>
+            <h2>Warehouse (live backend state)</h2>
             <div className="button-row">
-              <button type="button" onClick={() => scene.current?.resetCamera()}>
-                <Camera size={16} /> Reset camera
-              </button>
+              <button type="button" onClick={() => scene.current?.resetCamera()}><Camera size={16} /> Reset camera</button>
               <button type="button" onClick={() => scene.current?.showOverhead()}>Overhead</button>
               <select aria-label="Executed route visibility" value={pathMode} onChange={e => setPathMode(e.target.value as PathVisibilityMode)}>
                 <option value="ALL">All routes</option>
@@ -227,19 +111,21 @@ export default function App() {
                 scene.current = controller;
                 if (controller) controller.onFollowChanged = setFollowing;
               }} />}
-            {!state && <div className="stale-overlay" role="status">Starting simulation…</div>}
-            {state && mode !== 'live' && (
-              <div className="stale-overlay demo-mode-overlay" role="status" style={{ background: 'rgba(0,40,80,0.55)', fontSize: '0.75rem', pointerEvents: 'none' }}>
-                In-browser simulation active · Ready for live backend
+            {!state && (
+              <div className="stale-overlay" role="status" data-testid="no-state">
+                {snap?.error ?? 'Connecting to the simulation backend…'}
               </div>
             )}
+            {state && !live && <div className="stale-overlay" role="status" style={{ pointerEvents: 'none' }}>
+              {snap?.error ?? 'Reconnecting'}. Showing the last state received from the backend.
+            </div>}
           </div>
           <div className="warehouse-legend">
-            <span><i className="swatch pickup" /> Pickup</span>
-            <span><i className="swatch delivery" /> Delivery</span>
-            <span><i className="swatch corridor" /> Worker exclusion</span>
-            <span>Robot rings show movement and safety state</span>
-            <span>Lines show executed routes</span>
+            <span><i className="swatch pickup" /> Pickup station</span>
+            <span><i className="swatch delivery" /> Delivery dock</span>
+            <span><i className="swatch home" /> Robot home</span>
+            <span><i className="swatch corridor" /> Worker corridor (robots forbidden)</span>
+            <span>Grey blocks: shelves and packing tables</span>
             <span>Drag to orbit · scroll to zoom</span>
           </div>
         </section>
@@ -249,103 +135,100 @@ export default function App() {
             <h2>Simulation controls</h2>
             <div className="control-fields">
               <label>Fleet size
-                <select
-                  disabled={mode === 'live' && !interactive}
-                  value={mode === 'live' ? (state?.robots.length ?? '') : demoFleetSize}
+                <select aria-label="Fleet size" disabled={!live} value={fleetSize}
                   onChange={e => {
-                    const size = Number(e.target.value);
-                    if (mode === 'live') wsProvider.current?.send({ type: 'set_fleet_size', size });
-                    else handleDemoFleet(size);
+                    const n = Number(e.target.value);
+                    const alg = isAvailable(algorithm, n) ? algorithm : ALGORITHMS.find(a => isAvailable(a, n)) ?? 'Rule-Based';
+                    send({ type: 'configure', fleet_size: n, algorithm: alg });
                   }}>
-                  {mode === 'live' && !state && <option value="">Waiting</option>}
-                  {[1, 5, 10, 20].map(size => <option key={size} value={size}>{size === 1 ? '1 robot' : `${size} robots`}</option>)}
+                  {(snap?.config?.fleetSizes ?? [5, 10, 20]).map(n => <option key={n} value={n}>{n} robots</option>)}
                 </select>
               </label>
               <label>Algorithm
-                <select
-                  disabled={mode === 'live' ? (!interactive || state?.robots.length === 1) : false}
-                  value={state?.algorithm ?? ''}
-                  onChange={e => {
-                    if (mode === 'live') wsProvider.current?.send({ type: 'set_algorithm', algorithm: e.target.value as LiveAlgorithm });
-                  }}>
-                  {mode === 'live' && !state && <option value="">Waiting</option>}
-                  {algorithms.map(a => <option key={a}>{a}</option>)}
-                  {mode === 'demo' && <option value="DEMO">Rule-Based (Demo)</option>}
+                <select aria-label="Algorithm" disabled={!live} value={algorithm}
+                  onChange={e => send({ type: 'configure', algorithm: e.target.value as Algorithm, fleet_size: fleetSize })}>
+                  {ALGORITHMS.map(a => (
+                    <option key={a} value={a} disabled={!isAvailable(a, fleetSize)} title={reasonFor(a, fleetSize)}>
+                      {a}{isAvailable(a, fleetSize) ? '' : ' (unavailable)'}
+                    </option>))}
                 </select>
               </label>
               <label>Speed
-                <select
-                  value={mode === 'live' ? (state?.config.speedMultiplier ?? 1) : demoSpeed}
-                  onChange={e => {
-                    const speed = Number(e.target.value);
-                    if (mode === 'live') wsProvider.current?.send({ type: 'set_speed', speed });
-                    else handleDemoSpeed(speed);
-                  }}>
-                  {[0.25, 0.5, 1, 2, 4].map(s => <option key={s} value={s}>{s}×</option>)}
+                <select aria-label="Speed" disabled={!live} value={frame?.speed ?? 4}
+                  onChange={e => send({ type: 'set_speed', speed: Number(e.target.value) })}>
+                  {SPEEDS.map(s => <option key={s} value={s}>{s} steps/s</option>)}
                 </select>
               </label>
             </div>
             <div className="button-row transport">
-              <button
-                disabled={mode === 'live' && !interactive}
-                onClick={mode === 'live' ? handleLivePause : handleDemoPause}>
-                {(mode === 'demo' ? demoPaused : state?.simulationPaused)
-                  ? <><Play size={16} /> Resume</>
-                  : <><Pause size={16} /> Pause</>}
-              </button>
-              <button
-                disabled={mode === 'live' && !interactive}
-                onClick={mode === 'live' ? handleLiveReset : handleDemoReset}>
-                <RotateCcw size={16} /> {state?.simulationFinished ? 'Next mission' : 'Reset'}
+              {frame?.status === 'running'
+                ? <button disabled={!live} onClick={() => send({ type: 'pause' })}><Pause size={16} /> Pause</button>
+                : <button disabled={!live || frame?.status === 'finished' || frame?.status === 'error'}
+                    onClick={() => send({ type: frame?.status === 'paused' ? 'resume' : 'start' })}>
+                    <Play size={16} /> {frame?.status === 'paused' ? 'Resume' : 'Start'}
+                  </button>}
+              <button disabled={!live} onClick={() => send({ type: 'reset' })}>
+                <RotateCcw size={16} /> {frame?.status === 'finished' ? 'New episode' : 'Reset'}
               </button>
             </div>
-            {state && (
-              <div className="model-status" title={checkpoint ?? undefined}>
-                {mode === 'demo'
-                  ? 'In-browser BFS controller'
-                  : state.policy?.checkpointLoaded ? 'Compatible checkpoint' : 'Rule-based controller'}
-                {checkpointName && <strong>{checkpointName}</strong>}
+            {policy && (
+              <div className="model-status" data-testid="policy-info">
+                Active policy: <strong>{policy.algorithm}</strong>
+                {policy.checkpoint
+                  ? <span>Checkpoint <strong>{policy.checkpoint}</strong> sha256 {policy.sha256} · run {policy.runId} · trained {policy.episode} episodes</span>
+                  : <span>{policy.note}</span>}
               </div>
             )}
-            {feed.pending && <p role="status">Applying command…</p>}
-            {(feed.error || state?.startupWarning) && <p role="alert" className="warning-signal">{feed.error || state?.startupWarning}</p>}
+            {frame && <p className="episode-line">Session {frame.sessionId} · episode {frame.episode} · live scenario #{frame.scenario.index} · step {frame.state.t} / {frame.state.horizon} · decision {fmt(frame.decisionMs, 2)} ms</p>}
+            {frame?.error && <p role="alert" className="warning-signal">{frame.error}</p>}
+            {snap?.error && live && <p role="alert" className="warning-signal">{snap.error}</p>}
           </section>
 
           <section className="side-panel">
-            <h2>Episode telemetry</h2>
-            {state && <p className="episode-line">Episode {state.episode} · Step {state.timestep}{mode === 'demo' ? ' · Local sim' : !live ? ' · Last received' : ''}</p>}
-            {state?.missionSeed && <p className="episode-line">Single-robot mission · Seed {state.missionSeed}</p>}
-            {state?.referenceSeed && <p className="episode-line">Reference scenario · Seed {state.referenceSeed}</p>}
-            <dl className="kpi-grid">{kpis.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            <h2>Episode telemetry (from the environment)</h2>
+            <dl className="kpi-grid" data-testid="kpis">{kpis.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            {m && <p className="episode-line">Interventions by type: {Object.entries(m.interventions).map(([k, v]) => `${k.replace('_', ' ')} ${v}`).join(' · ')}. Physical collisions are checked on committed positions; interventions are unsafe moves the safety layer blocked.</p>}
+          </section>
+
+          <section className="side-panel">
+            <h2>Tasks</h2>
+            <p className="episode-line" data-testid="task-counts">
+              Scheduled {frame?.state.scheduledTasks ?? 0} · pending {byStatus('pending')} · assigned {byStatus('assigned')} · carrying {byStatus('picked_up')} · delivered {byStatus('delivered')} · failed {byStatus('failed')}
+            </p>
+            <div className="task-list">
+              {tasks.filter(t => t.status !== 'delivered').slice(0, 40).map(t => (
+                <div key={t.id} className={`task-row ${t.status}`}>
+                  <span>T{t.id + 1}</span><span>{t.status.replace('_', ' ')}</span>
+                  <span>{t.robot == null ? '—' : robotName(t.robot)}</span>
+                  <span>({t.pickup.join(',')}) → ({t.dock.join(',')})</span>
+                </div>))}
+            </div>
+            {!!frame?.events.length && <details>
+              <summary>Recent events</summary>
+              <ul className="event-list">{frame.events.slice().reverse().map((e, i) => (
+                <li key={i}>step {e.t}: {robotName(e.robot)} {e.type}{e.reason ? ` (${e.reason})` : ''}</li>))}</ul>
+            </details>}
           </section>
 
           <section className="side-panel">
             <h2>Robot inspection</h2>
             {following && <p className="episode-line" role="status">Following {following}</p>}
-            <select aria-label="Select robot" value={selectedRobot?.id ?? ''} onChange={e => setSelected(e.target.value || null)}>
+            <select aria-label="Select robot" value={selected ?? ''} onChange={e => setSelected(e.target.value || null)}>
               <option value="">Select a robot</option>
               {state?.robots.map(r => <option key={r.id}>{r.id}</option>)}
             </select>
-            {selectedRobot && <dl className="robot-details">
-              <div><dt>Position</dt><dd>{selectedRobot.position.join(', ')}</dd></div>
-              <div><dt>State</dt><dd>{selectedRobot.status}</dd></div>
-              <div><dt>Task</dt><dd>{selectedTask ? `${selectedTask.id} · ${selectedTask.status.replace(/_/g, ' ').toLowerCase()}` : 'Unassigned'}</dd></div>
-              {selectedTask && <>
-                <div><dt>Pickup cell</dt><dd>{selectedTask.pickupPos.join(', ')}{selectedTask.pickupTimestep != null ? ` · step ${selectedTask.pickupTimestep}` : ''}</dd></div>
-                <div><dt>Delivery cell</dt><dd>{selectedTask.deliveryPos.join(', ')}{selectedTask.completedTimestep != null ? ` · step ${selectedTask.completedTimestep}` : ''}</dd></div>
-              </>}
-              <div><dt>Cargo</dt><dd>{selectedRobot.hasCargo ? 'Carrying' : 'Empty'}</dd></div>
-              <div><dt>Target</dt><dd>{selectedRobot.targetPosition?.join(', ') ?? '—'}</dd></div>
-              <div><dt>Last successful move</dt><dd>{selectedRobot.lastSuccessfulMove ? `${selectedRobot.lastSuccessfulMove.from.join(', ')} → ${selectedRobot.lastSuccessfulMove.to.join(', ')}` : '—'}</dd></div>
-              <div><dt>Navigation</dt><dd>{selectedRobot.blockedReason?.replace(/_/g, ' ') ?? (selectedRobot.replanning ? 'Replanning' : selectedRobot.oscillating ? 'Repeated movement' : '—')}</dd></div>
-              <div><dt>Remaining route</dt><dd>{selectedRobot.plannedPath?.length ? `${selectedRobot.plannedPath.length - 1} cells` : '—'}</dd></div>
+            {rawRobot && <dl className="robot-details">
+              <div><dt>Grid position</dt><dd>({rawRobot.x}, {rawRobot.y})</dd></div>
+              <div><dt>Phase</dt><dd>{rawRobot.phase.replace('_', ' ')}</dd></div>
+              <div><dt>Task</dt><dd>{rawRobot.task == null ? 'none' : `T${rawRobot.task + 1}`}</dd></div>
+              <div><dt>Target</dt><dd>({rawRobot.target.join(', ')})</dd></div>
+              <div><dt>Carrying</dt><dd>{rawRobot.carrying ? 'yes' : 'no'}</dd></div>
+              <div><dt>Last action</dt><dd>{rawRobot.lastAction == null ? '—' : ['UP', 'DOWN', 'LEFT', 'RIGHT', 'WAIT'][rawRobot.lastAction]}</dd></div>
+              <div><dt>Blocked by safety layer</dt><dd>{rawRobot.blockedReason?.replace('_', ' ') ?? 'no'}</dd></div>
+              <div><dt>Stuck</dt><dd>{rawRobot.stuck ? 'yes' : 'no'}</dd></div>
             </dl>}
-            {!!selectedRobot?.plannedPath?.length && <details>
-              <summary>Planned cells</summary>
-              <p>{selectedRobot.plannedPath.map(cell => cell.join(', ')).join(' → ')}</p>
-            </details>}
             {selectedRobot && <div className="button-row">
-              <button type="button" onClick={() => scene.current?.focusRobot(selectedRobot.id)}>Follow selected robot</button>
+              <button type="button" onClick={() => scene.current?.focusRobot(selectedRobot.id)}>Follow robot</button>
               <button type="button" onClick={() => scene.current?.stopFollowing()}>Stop following</button>
             </div>}
           </section>

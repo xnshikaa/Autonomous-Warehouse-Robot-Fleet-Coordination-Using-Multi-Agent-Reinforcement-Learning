@@ -197,7 +197,10 @@ export interface WarehouseState {
   algorithm: AlgorithmType;
   controllerType: ControllerType;
   config: WarehouseConfig;
-  layout?: { human_corridors: { cells: [number, number][] } };
+  layout?: {
+    human_corridors: { cells: [number, number][] };
+    stations?: { docks: [number, number][]; pickup_stations: [number, number][]; starts: [number, number][]; obstacles: [number, number][] };
+  };
   robots: RobotState[];
   shelves: ShelfState[];
   tasks: TaskState[];
