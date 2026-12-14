@@ -1,0 +1,9 @@
+{
+  "algorithm": "IQL",
+  "fleet_size": 20,
+  "episodes": 3000,
+  "buffer_capacity": 30000,
+  "epsilon_anneal_episodes": 1000,
+  "eval_every": 100,
+  "checkpoint_every": 100
+}

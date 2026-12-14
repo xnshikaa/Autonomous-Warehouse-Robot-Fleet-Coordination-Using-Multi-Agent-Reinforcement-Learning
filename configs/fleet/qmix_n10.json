@@ -1,0 +1,9 @@
+{
+  "algorithm": "QMIX",
+  "fleet_size": 10,
+  "episodes": 3000,
+  "buffer_capacity": 60000,
+  "epsilon_anneal_episodes": 1000,
+  "eval_every": 100,
+  "checkpoint_every": 100
+}
