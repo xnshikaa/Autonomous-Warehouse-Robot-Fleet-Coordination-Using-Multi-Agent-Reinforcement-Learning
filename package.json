@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "tsc --noEmit",
-    "test:frontend": "node tests/frontend_connection_status.test.mjs",
+    "test:e2e": "node tests/e2e/e2e.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

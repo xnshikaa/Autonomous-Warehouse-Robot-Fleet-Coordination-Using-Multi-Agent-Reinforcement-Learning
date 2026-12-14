@@ -1,17 +1,24 @@
+# Render Blueprint for the fleet-v2 backend (FastAPI + WebSocket, numpy-only inference).
+# Builds Dockerfile.backend, which bundles src/fleet and the exported models/*.npz.
+#
+# plan: "free" sleeps after 15 min idle (~1 min cold start).
+# "starter" (paid, always on) is the recommended plan for a public demo;
+# change it only after the owner approves the cost.
 services:
   - type: web
-    name: marl-warehouse-backend
-    runtime: python
-    region: singapore          # closest to India; change to ohio/frankfurt if preferred
+    name: fleet-v2-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile.backend
+    dockerContext: .
+    region: singapore
     plan: free
-    buildCommand: pip install -r requirements-backend.txt
-    startCommand: uvicorn render_backend:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    autoDeploy: false
     envVars:
-      - key: PYTHONPATH
-        value: .
+      # Comma-separated list of allowed browser origins, e.g. https://<your-app>.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: MAX_SESSIONS
+        value: "30"
       - key: PYTHONUNBUFFERED
         value: "1"
-      # Optional: set these in Render Dashboard → Environment to enable QMIX/IQL
-      # - key: QMIX_CHECKPOINT_N5
-      #   value: /path/to/qmix_n5.pt
