@@ -5,7 +5,7 @@ training). For each run the trainer already kept best_policy.pt (highest validat
 completion, ties broken by return). Across seeds we pick the run whose best
 validation score is highest. Test scenarios are never consulted here.
 
-  python scripts/export_models.py --runs runs/main --out models
+  PYTHONPATH=. python scripts/export_models.py --runs runs/main --out models
 """
 from __future__ import annotations
 

@@ -1,1 +1,191 @@
-{"models": []}
+{
+  "env_version": "fleet-v2.0",
+  "models": [
+    {
+      "algorithm": "IQL",
+      "fleet_size": 5,
+      "checkpoint": "iql_n5.npz",
+      "sha256": "34d96cf8a07b9140c494c3b7013177ca647aa679d408a6d12ec94e5cfc657a8e",
+      "run": "iql_n5_s2",
+      "seed": 2,
+      "episode": 1850,
+      "updates": 148538,
+      "validation_completion": 1.0,
+      "candidates": [
+        {
+          "run": "iql_n5_s1",
+          "seed": 1,
+          "episode": 1050,
+          "updates": 89188,
+          "validation_completion": 1.0,
+          "validation_return": 18.951700000000002,
+          "finished": true
+        },
+        {
+          "run": "iql_n5_s2",
+          "seed": 2,
+          "episode": 1850,
+          "updates": 148538,
+          "validation_completion": 1.0,
+          "validation_return": 19.3531,
+          "finished": true
+        }
+      ]
+    },
+    {
+      "algorithm": "IQL",
+      "fleet_size": 10,
+      "checkpoint": "iql_n10.npz",
+      "sha256": "06ef1963899d5dd9beb3c260e8d13b0ee885f2dfe0a1ca050340febdd363e319",
+      "run": "iql_n10_s2",
+      "seed": 2,
+      "episode": 1750,
+      "updates": 163708,
+      "validation_completion": 0.9875,
+      "candidates": [
+        {
+          "run": "iql_n10_s1",
+          "seed": 1,
+          "episode": 1200,
+          "updates": 113634,
+          "validation_completion": 0.985,
+          "validation_return": 18.10649999999999,
+          "finished": true
+        },
+        {
+          "run": "iql_n10_s2",
+          "seed": 2,
+          "episode": 1750,
+          "updates": 163708,
+          "validation_completion": 0.9875,
+          "validation_return": 17.85909999999999,
+          "finished": true
+        }
+      ]
+    },
+    {
+      "algorithm": "IQL",
+      "fleet_size": 20,
+      "checkpoint": "iql_n20.npz",
+      "sha256": "15f2a6b56c6bd9a1e609ab0c3cdf7e9d719d6cca5d887f1c76d500fe5f0afe30",
+      "run": "iql_n20_s2",
+      "seed": 2,
+      "episode": 1350,
+      "updates": 66251,
+      "validation_completion": 0.9087500000000001,
+      "candidates": [
+        {
+          "run": "iql_n20_s1",
+          "seed": 1,
+          "episode": 1350,
+          "updates": 66246,
+          "validation_completion": 0.8775000000000001,
+          "validation_return": 14.483349999999998,
+          "finished": true
+        },
+        {
+          "run": "iql_n20_s2",
+          "seed": 2,
+          "episode": 1350,
+          "updates": 66251,
+          "validation_completion": 0.9087500000000001,
+          "validation_return": 15.095525,
+          "finished": true
+        }
+      ]
+    },
+    {
+      "algorithm": "QMIX",
+      "fleet_size": 5,
+      "checkpoint": "qmix_n5.npz",
+      "sha256": "0413424362496a8e572f13336326e2f9d34c7b96a484cce7b398093bf84a0b3f",
+      "run": "qmix_n5_s1",
+      "seed": 1,
+      "episode": 1850,
+      "updates": 131314,
+      "validation_completion": 1.0,
+      "candidates": [
+        {
+          "run": "qmix_n5_s1",
+          "seed": 1,
+          "episode": 1850,
+          "updates": 131314,
+          "validation_completion": 1.0,
+          "validation_return": 20.0879,
+          "finished": true
+        },
+        {
+          "run": "qmix_n5_s2",
+          "seed": 2,
+          "episode": 1800,
+          "updates": 130728,
+          "validation_completion": 1.0,
+          "validation_return": 20.015600000000003,
+          "finished": true
+        }
+      ]
+    },
+    {
+      "algorithm": "QMIX",
+      "fleet_size": 10,
+      "checkpoint": "qmix_n10.npz",
+      "sha256": "49240532ec43853998a8c984e785425b08cb7f924be4e33c37a4046661715bb0",
+      "run": "qmix_n10_s1",
+      "seed": 1,
+      "episode": 1900,
+      "updates": 144764,
+      "validation_completion": 1.0,
+      "candidates": [
+        {
+          "run": "qmix_n10_s1",
+          "seed": 1,
+          "episode": 1900,
+          "updates": 144764,
+          "validation_completion": 1.0,
+          "validation_return": 19.428849999999994,
+          "finished": true
+        },
+        {
+          "run": "qmix_n10_s2",
+          "seed": 2,
+          "episode": 1300,
+          "updates": 96986,
+          "validation_completion": 1.0,
+          "validation_return": 19.351249999999997,
+          "finished": true
+        }
+      ]
+    },
+    {
+      "algorithm": "QMIX",
+      "fleet_size": 20,
+      "checkpoint": "qmix_n20.npz",
+      "sha256": "45fb4d04a86e789789ea0e4ac2ab250b13580e5e0b4f21f6db0e7cfb893c854a",
+      "run": "qmix_n20_s1",
+      "seed": 1,
+      "episode": 950,
+      "updates": 42581,
+      "validation_completion": 1.0,
+      "candidates": [
+        {
+          "run": "qmix_n20_s1",
+          "seed": 1,
+          "episode": 950,
+          "updates": 42581,
+          "validation_completion": 1.0,
+          "validation_return": 18.750750000000004,
+          "finished": true
+        },
+        {
+          "run": "qmix_n20_s2",
+          "seed": 2,
+          "episode": 1950,
+          "updates": 80665,
+          "validation_completion": 0.99875,
+          "validation_return": 18.8221,
+          "finished": true
+        }
+      ]
+    }
+  ]
+}

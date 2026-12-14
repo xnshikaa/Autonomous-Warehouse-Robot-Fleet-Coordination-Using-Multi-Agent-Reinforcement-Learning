@@ -1,0 +1,54 @@
+# Rebuild changelog (branch `rebuild/qmix-end-to-end`)
+
+Newest first. Original history on `main` is untouched; legacy modules
+(`src/ai`, `src/marl`, `src/api/warehouse_backend.py`) are kept and their tests still run.
+
+## Training
+- N=20 configs (QMIX and IQL) switched to a slower-replay config (lr 2.5e-4,
+  target_update 1000, train_every 4, batch 128). The N=5-tuned config diverged for
+  QMIX at N=20 (0% validation, Q_tot rising while returns fell). Two variants were
+  piloted for 400 episodes on validation scenarios only; the diverged runs are kept
+  under `runs/diverged/`.
+- `scripts/export_models.py`: picks one checkpoint per (algorithm, N) by validation
+  completion across seeds and writes `models/*.npz` + `models/registry.json`.
+- `scripts/train_all.sh`: launches/resumes all (algorithm, N, seed) runs.
+- Configs `configs/fleet/{qmix,iql}_n{5,10,20}.json` from Optuna study
+  `fleet_v2_qmix_n5_v2` trial 10, chosen after a replication check on two extra seeds
+  (the top trial, 4, failed to replicate).
+
+## Deployment
+- `render.yaml` now builds `Dockerfile.backend` (Docker runtime, `/health` check,
+  `ALLOWED_ORIGINS` set in the dashboard). Plan stays `free` until the owner approves a paid plan.
+- `render_backend.py` is a shim over `src.fleet.server:app`.
+- `Dockerfile.backend`: python 3.12-slim, numpy-only inference, models baked in, non-root.
+- `requirements-server.txt` / `requirements-train.txt` split.
+- `docs/rebuild/DEPLOYMENT.md`.
+
+## Tracking
+- MLflow tracking with a sqlite backend (`runs/mlflow/mlflow.db`), resumable runs keep their run id.
+
+## Inference
+- Torch-free numpy agent and `.npz` export; parity with torch tested.
+
+## Frontend
+- Scene driven by isolated backend sessions over REST + WebSocket (`src/api/fleetClient.ts`,
+  `src/api/fleetAdapter.ts`). Removed the in-browser demo simulation, demo controllers,
+  test runner panel and other dead code. Docks, pickup pads and packing tables come from the
+  backend layout. Scene boundary sized to cover the grid. Playwright E2E (`tests/e2e/e2e.mjs`).
+
+## Evaluation
+- `docs/rebuild/EVALUATION_PROTOCOL.md` pre-registered before any test-set run.
+- `src/fleet/evaluate.py`: test-split evaluation with bootstrap CIs, paired Wilcoxon tests and Holm correction.
+- `src/fleet/plots.py`: training and evaluation figures.
+
+## Backend
+- `src/fleet/server.py`: FastAPI app with per-visitor sessions, a model registry that
+  verifies checkpoints and never substitutes another policy, and WebSocket streaming.
+
+## Environment and learners
+- `src/fleet/`: fleet-v2 environment (dynamic task stream, WAIT action, safety shield with
+  intervention counting, unshielded mode with physical collisions), BFS reservation planner,
+  QMIX and IQL learners, resumable trainer, Optuna study.
+
+## Audit
+- `docs/rebuild/PHASE1_AUDIT.md` and probe scripts.
