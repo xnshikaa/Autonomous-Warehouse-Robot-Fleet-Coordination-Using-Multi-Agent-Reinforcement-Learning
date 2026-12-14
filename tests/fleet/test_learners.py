@@ -141,3 +141,22 @@ def test_training_runs_saves_and_loads_checkpoint(tmp_path):
         load_policy("IQL", env, tmp_path / "best_policy.pt")             # wrong algorithm
     with pytest.raises(CheckpointError):
         load_policy("QMIX", env, None)                                    # no silent fallback
+
+
+def test_numpy_inference_matches_torch_and_npz_export(tmp_path):
+    from src.fleet.policies import NumpyAgent, _agent_state_to_numpy, export_npz
+    from src.fleet.learners import AgentNet
+    net = AgentNet(OBS_DIM, NUM_ACTIONS, 128)
+    obs = np.random.default_rng(0).standard_normal((20, OBS_DIM)).astype(np.float32)
+    with torch.no_grad():
+        ref = net(torch.from_numpy(obs)).numpy()
+    np.testing.assert_allclose(NumpyAgent(_agent_state_to_numpy(net.state_dict()))(obs), ref, atol=1e-5)
+    meta = {"env_version": "fleet-v2.0", "architecture": {"algorithm": "QMIX", "num_agents": 5, "obs_dim": OBS_DIM,
+                                                         "n_actions": NUM_ACTIONS, "agent_hidden": 128}}
+    torch.save({"agent": net.state_dict(), "metadata": meta}, tmp_path / "p.pt")
+    export_npz(tmp_path / "p.pt", tmp_path / "p.npz")
+    env = FleetEnv(5)
+    env.reset(generate_scenario("validation", 0, 5))
+    a = LearnedPolicy(tmp_path / "p.pt", env).act()
+    b = LearnedPolicy(tmp_path / "p.npz", env).act()
+    assert a == b

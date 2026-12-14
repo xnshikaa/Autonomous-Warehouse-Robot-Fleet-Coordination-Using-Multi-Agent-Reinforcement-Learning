@@ -82,7 +82,8 @@ export class WarehouseFloor {
 
   private createAisleMarkings(): void {
     // Painted yellow hazard border line around 20x20 workspace boundary
-    const borderGeo = new THREE.RingGeometry(WAREHOUSE_WIDTH / 2, WAREHOUSE_WIDTH / 2 + 0.3, 4);
+    // 4-segment ring rotated 45°: its circumradius must be (W/2)·√2 for the square to follow the grid edge
+    const borderGeo = new THREE.RingGeometry((WAREHOUSE_WIDTH / 2) * Math.SQRT2, (WAREHOUSE_WIDTH / 2 + 0.3) * Math.SQRT2, 4);
     const borderMat = new THREE.MeshBasicMaterial({
       color: 0xf59e0b,
       side: THREE.DoubleSide,
@@ -95,15 +96,7 @@ export class WarehouseFloor {
     borderMesh.position.y = 0.02;
     this.group.add(borderMesh);
 
-    // Painted Aisle text labels (Aisle 01 to Aisle 08)
-    const aisleColumns = [3, 7, 11, 15];
-    aisleColumns.forEach((colIndex, idx) => {
-      const posTop = gridToWorld(colIndex, 0);
-      const posBottom = gridToWorld(colIndex, GRID_SIZE - 1);
-
-      this.createFloorTextMarker(`AISLE 0${idx + 1}`, new THREE.Vector3(posTop.x, 0.03, posTop.z - 1.2));
-      this.createFloorTextMarker(`AISLE 0${idx + 1}`, new THREE.Vector3(posBottom.x, 0.03, posBottom.z + 1.2));
-    });
+    // (Aisle labels removed: they did not correspond to backend layout cells.)
   }
 
   private createFloorTextMarker(text: string, pos: THREE.Vector3): void {
