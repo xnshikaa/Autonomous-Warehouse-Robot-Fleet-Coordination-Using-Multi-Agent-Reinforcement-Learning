@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 
 from src.fleet.layout import STANDARD_LAYOUT, Layout
 
-SPLIT_SEED_BASE = {"train": 1_000_000, "validation": 2_000_000, "test": 3_000_000}
+SPLIT_SEED_BASE = {"train": 1_000_000, "validation": 2_000_000, "test": 3_000_000, "live": 4_000_000}
 SCENARIOS_PER_SPLIT = 10_000
 
 # Protocol constants (fixed before any results were seen; see docs/rebuild/EVALUATION_PROTOCOL.md)
