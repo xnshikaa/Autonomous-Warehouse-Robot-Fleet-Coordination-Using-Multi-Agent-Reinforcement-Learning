@@ -108,8 +108,45 @@ def bootstrap_ci(values, resamples=2000, seed=0):
     return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
 
 
+class MLflowLogger:
+    """Optional MLflow tracking (local file store). Resumed runs continue the same MLflow run."""
+
+    def __init__(self, tracking_dir: Path | None, out: Path, name: str, params: dict):
+        self.mlflow = None
+        if tracking_dir is None:
+            return
+        os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
+        import mlflow
+        tracking_dir = Path(tracking_dir).resolve()
+        tracking_dir.mkdir(parents=True, exist_ok=True)
+        mlflow.set_tracking_uri(f"sqlite:///{tracking_dir / 'mlflow.db'}")
+        if mlflow.get_experiment_by_name("fleet_v2") is None:
+            mlflow.create_experiment("fleet_v2", artifact_location=(tracking_dir / "artifacts").as_uri())
+        mlflow.set_experiment("fleet_v2")
+        id_file = out / "mlflow_run_id"
+        run_id = id_file.read_text().strip() if id_file.exists() else None
+        run = mlflow.start_run(run_id=run_id, run_name=None if run_id else name)
+        if run_id is None:
+            id_file.write_text(run.info.run_id)
+            mlflow.log_params({k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()})
+        self.mlflow = mlflow
+
+    def log(self, metrics: dict, step: int) -> None:
+        if self.mlflow:
+            self.mlflow.log_metrics({k: float(v) for k, v in metrics.items() if isinstance(v, (int, float)) and v == v}, step=step)
+
+    def artifact(self, path: Path) -> None:
+        if self.mlflow and path.exists():
+            self.mlflow.log_artifact(str(path))
+
+    def end(self) -> None:
+        if self.mlflow:
+            self.mlflow.end_run()
+
+
 class Trainer:
-    def __init__(self, config: dict, out: Path, seed: int):
+    def __init__(self, config: dict, out: Path, seed: int, mlflow_dir: Path | None = None):
+        self.mlflow_dir = mlflow_dir
         self.cfg = {**DEFAULTS, **config}
         self.out = out
         self.seed = seed
@@ -236,6 +273,7 @@ class Trainer:
                                                           "git_commit": git_commit(), "env_version": ENV_VERSION,
                                                           "obs_dim": OBS_DIM, "state_dim": self.state_dim}, indent=2))
         print(f"[{self.run_id}] {'resumed at' if resumed else 'starting'} episode {self.episode}", flush=True)
+        tracker = MLflowLogger(self.mlflow_dir, self.out, self.run_id, {**self.cfg, "seed": self.seed})
         started = time.time()
         while self.episode < c["episodes"]:
             t0 = time.time()
@@ -268,8 +306,13 @@ class Trainer:
                 "stalled": int(m["stalled"]),
                 **{k: (round(float(np.mean(v)), 5) if v else "") for k, v in stats.items()},
                 "updates": self.learner.updates, "wall_seconds": round(self.wall_seconds, 1)})
+            if self.episode % 10 == 0:
+                tracker.log({"train_return": ret, "train_completion": m["completion_rate"], "epsilon": eps,
+                             "train_interventions": m["safety_interventions"],
+                             **{f"train_{k}": float(np.mean(v)) for k, v in stats.items() if v}}, self.episode)
             if self.episode % c["eval_every"] == 0 or self.episode == c["episodes"]:
                 v = self.validate()
+                tracker.log({f"val_{k}": x for k, x in v.items()}, self.episode)
                 key = (v["completion_rate"], v["mean_return"])
                 is_best = key > self.best_val
                 if is_best:
@@ -288,10 +331,14 @@ class Trainer:
             if max_wall_minutes is not None and (time.time() - started) / 60 > max_wall_minutes:
                 self.save_latest()
                 print(f"[{self.run_id}] wall budget reached at episode {self.episode}; resume later", flush=True)
+                tracker.end()
                 return
         self.save_policy(self.out / "final_policy.pt")
         self.save_latest()
         (self.out / "DONE").write_text(str(self.episode))
+        for name in ("episodes.csv", "validation.csv", "config.json", "best_policy.pt"):
+            tracker.artifact(self.out / name)
+        tracker.end()
         print(f"[{self.run_id}] finished {self.episode} episodes, {self.learner.updates} updates", flush=True)
 
 
@@ -303,12 +350,13 @@ def main() -> None:
     p.add_argument("--episodes", type=int, help="override episode budget (e.g. smoke test)")
     p.add_argument("--max-wall-minutes", type=float)
     p.add_argument("--threads", type=int, default=1)
+    p.add_argument("--mlflow-dir", type=Path, help="local MLflow directory; runs go to <dir>/mlflow.db (e.g. runs/mlflow)")
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     cfg = json.loads(a.config.read_text())
     if a.episodes is not None:
         cfg["episodes"] = a.episodes
-    Trainer(cfg, a.out, a.seed).train(a.max_wall_minutes)
+    Trainer(cfg, a.out, a.seed, a.mlflow_dir).train(a.max_wall_minutes)
 
 
 if __name__ == "__main__":
