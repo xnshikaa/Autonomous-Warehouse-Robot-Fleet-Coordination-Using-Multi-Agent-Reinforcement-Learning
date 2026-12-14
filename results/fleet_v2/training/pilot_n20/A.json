@@ -1,0 +1,18 @@
+{
+ "algorithm": "QMIX",
+ "fleet_size": 20,
+ "episodes": 400,
+ "buffer_capacity": 30000,
+ "epsilon_anneal_episodes": 300,
+ "eval_every": 50,
+ "checkpoint_every": 100,
+ "validation_scenarios": 20,
+ "lr": 0.00025,
+ "gamma": 0.95,
+ "train_every": 4,
+ "target_update": 1000,
+ "batch_size": 128,
+ "mixing_hidden": 16,
+ "_selected_from": "Optuna study fleet_v2_qmix_n5_v2 trial 10 (confirmed on 2 extra seeds)",
+ "_variant": "A: lr 2.5e-4, target 1000, train_every 4, batch 128"
+}

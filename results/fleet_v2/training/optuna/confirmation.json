@@ -1,0 +1,96 @@
+{
+  "selected_trial": 10,
+  "rule": "highest mean completion of final policies, 2 fresh seeds (7, 8), validation block 1000-1019",
+  "candidates": {
+    "4": {
+      "config": {
+        "algorithm": "QMIX",
+        "fleet_size": 5,
+        "eval_every": 50,
+        "checkpoint_every": 10000,
+        "epsilon_anneal_episodes": 150,
+        "validation_scenarios": 20,
+        "lr": 0.00032512284860853436,
+        "gamma": 0.95,
+        "train_every": 2,
+        "target_update": 250,
+        "batch_size": 64,
+        "mixing_hidden": 16,
+        "episodes": 300
+      },
+      "confirm": [
+        {
+          "trial": 4,
+          "seed": 7,
+          "final_policy_validationB_completion": 0.44000000000000006
+        },
+        {
+          "trial": 4,
+          "seed": 8,
+          "final_policy_validationB_completion": 0.085
+        }
+      ],
+      "confirm_mean": 0.2625
+    },
+    "10": {
+      "config": {
+        "algorithm": "QMIX",
+        "fleet_size": 5,
+        "eval_every": 50,
+        "checkpoint_every": 10000,
+        "epsilon_anneal_episodes": 150,
+        "validation_scenarios": 20,
+        "lr": 0.0008341162377219405,
+        "gamma": 0.95,
+        "train_every": 2,
+        "target_update": 250,
+        "batch_size": 64,
+        "mixing_hidden": 16,
+        "episodes": 300
+      },
+      "confirm": [
+        {
+          "trial": 10,
+          "seed": 7,
+          "final_policy_validationB_completion": 0.9549999999999998
+        },
+        {
+          "trial": 10,
+          "seed": 8,
+          "final_policy_validationB_completion": 0.96
+        }
+      ],
+      "confirm_mean": 0.9574999999999999
+    },
+    "9": {
+      "config": {
+        "algorithm": "QMIX",
+        "fleet_size": 5,
+        "eval_every": 50,
+        "checkpoint_every": 10000,
+        "epsilon_anneal_episodes": 150,
+        "validation_scenarios": 20,
+        "lr": 0.0004940818728658868,
+        "gamma": 0.95,
+        "train_every": 4,
+        "target_update": 250,
+        "batch_size": 64,
+        "mixing_hidden": 32,
+        "episodes": 300
+      },
+      "confirm": [
+        {
+          "trial": 9,
+          "seed": 7,
+          "final_policy_validationB_completion": 0.9099999999999998
+        },
+        {
+          "trial": 9,
+          "seed": 8,
+          "final_policy_validationB_completion": 0.9299999999999999
+        }
+      ],
+      "confirm_mean": 0.9199999999999999
+    }
+  }
+}

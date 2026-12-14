@@ -1,0 +1,112 @@
+{
+  "frontend": "http://127.0.0.1:4173",
+  "backend": "http://127.0.0.1:8000",
+  "at": "2026-12-14T11:27:14.485Z",
+  "results": [
+    {
+      "name": "website loads and connects to the live backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "page received a server-side session id",
+      "ok": true,
+      "detail": "99f68e4d79da"
+    },
+    {
+      "name": "active algorithm and checkpoint are displayed",
+      "ok": true,
+      "detail": "Active policy: Rule-Basedprioritised BFS with reservations (centralised planner)"
+    },
+    {
+      "name": "default session is Rule-Based with 5 robots",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "simulation starts and the backend clock advances",
+      "ok": true,
+      "detail": "t=21"
+    },
+    {
+      "name": "page shows the backend step counter",
+      "ok": true,
+      "detail": "Session 99f68e4d79da · episode 1 · live scenario #968 · step 19 / 200 · decision 0.96 ms"
+    },
+    {
+      "name": "pickup → delivery transitions occur in the backend",
+      "ok": true,
+      "detail": "picked 5, delivered 2"
+    },
+    {
+      "name": "HUD delivered count equals backend metric",
+      "ok": true,
+      "detail": "Delivered4 / 10Completion40.0%Picked up5Avg. delivery time39.8 stepsThroughput /"
+    },
+    {
+      "name": "HUD physical collisions and interventions shown separately",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=5 paused: all 5 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 51"
+    },
+    {
+      "name": "pause stops the backend clock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume restarts the clock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reset returns to step 0 with a new episode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fleet switch to N=10 reconfigures the backend",
+      "ok": true,
+      "detail": "Rule-Based, planner"
+    },
+    {
+      "name": "N=10 paused: all 10 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 31"
+    },
+    {
+      "name": "fleet switch to N=20 reconfigures the backend",
+      "ok": true,
+      "detail": "Rule-Based, planner"
+    },
+    {
+      "name": "N=20 paused: all 20 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 31"
+    },
+    {
+      "name": "second visitor gets a different session",
+      "ok": true,
+      "detail": "99f68e4d79da vs 9b432f1831b0"
+    },
+    {
+      "name": "visitor B running does not move visitor A",
+      "ok": true,
+      "detail": "A t=31 N=20; B t=22 N=5"
+    },
+    {
+      "name": "after a backend restart the page reconnects with a new session",
+      "ok": true,
+      "detail": "99f68e4d79da → 67cb50765865"
+    },
+    {
+      "name": "no browser console errors",
+      "ok": true,
+      "detail": "WebSocket connection to 'ws://127.0.0.1:8000/ws/sessions/99f68e4d79da' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    }
+  ]
+}
