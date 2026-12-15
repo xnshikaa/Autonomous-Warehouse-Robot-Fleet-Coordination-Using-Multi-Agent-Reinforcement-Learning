@@ -44,6 +44,9 @@ log = logging.getLogger("fleet.server")
 ALGORITHMS = ("QMIX", "IQL", "Rule-Based")
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "models" / "registry.json"
+# The public site and its Vercel preview deployments; override with ALLOWED_ORIGINS / ALLOWED_ORIGIN_REGEX.
+DEFAULT_ORIGINS = "https://marl-qmix-warehouse-3d.vercel.app,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:4173"
+DEFAULT_ORIGIN_REGEX = r"https://marl-qmix-warehouse-3d(-[a-z0-9-]+)?\.vercel\.app"
 MAX_SESSIONS = int(os.environ.get("MAX_SESSIONS", "30"))
 IDLE_TIMEOUT = float(os.environ.get("SESSION_IDLE_SECONDS", "900"))
 LIVE_SCENARIO_RANGE = 10_000
@@ -293,9 +296,10 @@ def create_app(registry_path: Path | None = None) -> FastAPI:
             manager.remove(sid)
 
     app = FastAPI(title="Warehouse fleet MARL backend", version=ENV_VERSION, lifespan=lifespan)
-    origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"],
-                       allow_headers=["Content-Type"])
+    origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()]
+    origin_regex = os.environ.get("ALLOWED_ORIGIN_REGEX", DEFAULT_ORIGIN_REGEX) or None
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_origin_regex=origin_regex,
+                       allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type"])
     app.state.manager = manager
     started = time.time()
 

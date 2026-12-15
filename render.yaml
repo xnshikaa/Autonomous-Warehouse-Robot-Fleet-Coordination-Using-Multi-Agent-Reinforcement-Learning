@@ -1,24 +1,23 @@
-# Render Blueprint for the fleet-v2 backend (FastAPI + WebSocket, numpy-only inference).
-# Builds Dockerfile.backend, which bundles src/fleet and the exported models/*.npz.
-#
-# plan: "free" sleeps after 15 min idle (~1 min cold start).
-# "starter" (paid, always on) is the recommended plan for a public demo;
-# change it only after the owner approves the cost.
+# Render Blueprint for the existing free web service "marl-warehouse-backend".
+# Build and start commands are unchanged from the original service, so pointing the
+# existing service at this branch is enough: render_backend.py now serves src.fleet.server
+# (fleet-v2 environment, numpy inference of the trained models in models/).
+# plan: free (sleeps after 15 min idle, ~1 min cold start). Do not change without the owner's approval.
 services:
   - type: web
-    name: fleet-v2-backend
-    runtime: docker
-    dockerfilePath: ./Dockerfile.backend
-    dockerContext: .
+    name: marl-warehouse-backend
+    runtime: python
     region: singapore
     plan: free
+    buildCommand: pip install -r requirements-backend.txt
+    startCommand: uvicorn render_backend:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
-    autoDeploy: false
     envVars:
-      # Comma-separated list of allowed browser origins, e.g. https://<your-app>.vercel.app
-      - key: ALLOWED_ORIGINS
-        sync: false
-      - key: MAX_SESSIONS
-        value: "30"
+      - key: PYTHONPATH
+        value: .
       - key: PYTHONUNBUFFERED
         value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # CORS defaults (src/fleet/server.py) already allow https://marl-qmix-warehouse-3d.vercel.app
+      # and its preview deployments; set ALLOWED_ORIGINS / ALLOWED_ORIGIN_REGEX only to override.

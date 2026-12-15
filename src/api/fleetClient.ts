@@ -136,7 +136,7 @@ export class FleetClient {
       if (preferred) this.wanted = { fleet_size: preferred.fleetSize, algorithm: preferred.algorithm };
       await this.createSession();
     } catch (e) {
-      this.scheduleReconnect(`Backend unreachable: ${(e as Error).message}`);
+      this.scheduleReconnect(`Backend unreachable (${(e as Error).message}). The free backend sleeps when idle and can take about a minute to wake up; retrying…`);
     }
   }
 
