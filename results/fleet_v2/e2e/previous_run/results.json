@@ -1,0 +1,122 @@
+{
+  "frontend": "http://127.0.0.1:4173",
+  "backend": "http://127.0.0.1:8000",
+  "at": "2026-12-14T12:59:19.601Z",
+  "results": [
+    {
+      "name": "website loads and connects to the live backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "page received a server-side session id",
+      "ok": true,
+      "detail": "f2d28644e702"
+    },
+    {
+      "name": "active algorithm and checkpoint are displayed",
+      "ok": true,
+      "detail": "Active policy: QMIXCheckpoint qmix_n5.npz sha256 0413424362496a8e · run qmix_n5_s1 · trained 1850 episodes"
+    },
+    {
+      "name": "default session is QMIX with 5 robots",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "simulation starts and the backend clock advances",
+      "ok": true,
+      "detail": "t=23"
+    },
+    {
+      "name": "page shows the backend step counter",
+      "ok": true,
+      "detail": "Session f2d28644e702 · episode 1 · live scenario #6201 · step 21 / 200 · decision 0.23 ms"
+    },
+    {
+      "name": "pickup → delivery transitions occur in the backend",
+      "ok": true,
+      "detail": "picked 5, delivered 1"
+    },
+    {
+      "name": "HUD delivered count equals backend metric",
+      "ok": true,
+      "detail": "Delivered3 / 10Completion30.0%Picked up5Avg. delivery time32.7 stepsThroughput /"
+    },
+    {
+      "name": "HUD physical collisions and interventions shown separately",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=5 paused: all 5 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 40"
+    },
+    {
+      "name": "pause stops the backend clock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume restarts the clock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reset returns to step 0 with a new episode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fleet switch to N=10 reconfigures the backend",
+      "ok": true,
+      "detail": "QMIX, qmix_n10.npz"
+    },
+    {
+      "name": "N=10 uses a checkpoint trained for N=10",
+      "ok": true,
+      "detail": "qmix_n10.npz"
+    },
+    {
+      "name": "N=10 paused: all 10 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 24"
+    },
+    {
+      "name": "fleet switch to N=20 reconfigures the backend",
+      "ok": true,
+      "detail": "QMIX, qmix_n20.npz"
+    },
+    {
+      "name": "N=20 uses a checkpoint trained for N=20",
+      "ok": true,
+      "detail": "qmix_n20.npz"
+    },
+    {
+      "name": "N=20 paused: all 20 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 25"
+    },
+    {
+      "name": "second visitor gets a different session",
+      "ok": true,
+      "detail": "f2d28644e702 vs 5024da85ee6c"
+    },
+    {
+      "name": "visitor B running does not move visitor A",
+      "ok": true,
+      "detail": "A t=25 N=20; B t=21 N=5"
+    },
+    {
+      "name": "after a backend restart the page reconnects with a new session",
+      "ok": true,
+      "detail": "f2d28644e702 → 3cb657e8013d"
+    },
+    {
+      "name": "no browser console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
