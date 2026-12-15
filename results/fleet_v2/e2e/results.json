@@ -1,120 +1,236 @@
 {
   "frontend": "http://127.0.0.1:4173",
   "backend": "http://127.0.0.1:8000",
-  "at": "2026-12-14T12:59:19.601Z",
+  "at": "2026-12-15T11:51:02.512Z",
   "results": [
     {
-      "name": "website loads and connects to the live backend",
+      "name": "first visit connects to the live backend",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "page received a server-side session id",
+      "name": "visitor gets a server-side session",
       "ok": true,
-      "detail": "f2d28644e702"
+      "detail": "242ba7a5e1e8"
     },
     {
-      "name": "active algorithm and checkpoint are displayed",
-      "ok": true,
-      "detail": "Active policy: QMIXCheckpoint qmix_n5.npz sha256 0413424362496a8e · run qmix_n5_s1 · trained 1850 episodes"
-    },
-    {
-      "name": "default session is QMIX with 5 robots",
+      "name": "default controller is QMIX with 5 robots",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "simulation starts and the backend clock advances",
+      "name": "public policy card names the controller in plain language",
       "ok": true,
-      "detail": "t=23"
+      "detail": "Active controllerQMIX (cooperative multi-agent RL)A trained QMIX model for exactly 5 robot"
     },
     {
-      "name": "page shows the backend step counter",
+      "name": "public policy card hides hashes and run ids",
       "ok": true,
-      "detail": "Session f2d28644e702 · episode 1 · live scenario #6201 · step 21 / 200 · decision 0.23 ms"
+      "detail": ""
     },
     {
-      "name": "pickup → delivery transitions occur in the backend",
+      "name": "technical details show the checkpoint the backend loaded",
+      "ok": true,
+      "detail": "qmix_n5.npz (trained for N=5)"
+    },
+    {
+      "name": "technical details are collapsed by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tasks panel shows the released tasks before the start",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Start runs the backend simulation",
+      "ok": true,
+      "detail": "t=22"
+    },
+    {
+      "name": "progress shows the backend step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pickup → delivery happens in the backend",
       "ok": true,
       "detail": "picked 5, delivered 1"
     },
     {
-      "name": "HUD delivered count equals backend metric",
+      "name": "Operations: delivered count equals backend",
       "ok": true,
-      "detail": "Delivered3 / 10Completion30.0%Picked up5Avg. delivery time32.7 stepsThroughput /"
+      "detail": ""
     },
     {
-      "name": "HUD physical collisions and interventions shown separately",
+      "name": "Safety: collisions, interventions, conflicts equal backend and are separate numbers",
+      "ok": true,
+      "detail": "collisions 0, interventions 1, conflicts 1"
+    },
+    {
+      "name": "Tasks: delivered total equals backend",
+      "ok": true,
+      "detail": "Delivered4/10Carrying1Waiting0Upcoming3"
+    },
+    {
+      "name": "Tasks: Active tab lists every active backend task",
+      "ok": true,
+      "detail": "active 3"
+    },
+    {
+      "name": "Tasks: Completed tab lists every delivered task",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Events: no duplicates, real order",
+      "ok": true,
+      "detail": "24 shown in raw log, ids 0..23"
+    },
+    {
+      "name": "Events: page log ends with the backend’s latest event",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Events: timeline is plain language (no raw event types, JSON or stack traces)",
       "ok": true,
       "detail": ""
     },
     {
       "name": "N=5 paused: all 5 robots rendered at backend cells",
       "ok": true,
-      "detail": "step 40"
+      "detail": "step 41"
     },
     {
-      "name": "pause stops the backend clock",
+      "name": "Pause stops the backend clock",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "resume restarts the clock",
+      "name": "episode completes and the page says Completed",
+      "ok": true,
+      "detail": "delivered 10/10 at step 108"
+    },
+    {
+      "name": "timeline reports the episode end",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "reset returns to step 0 with a new episode",
+      "name": "Start is disabled and \"New episode\" is offered",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "fleet switch to N=10 reconfigures the backend",
+      "name": "failed tasks",
       "ok": true,
-      "detail": "QMIX, qmix_n10.npz"
+      "note": true,
+      "detail": "none occurred in this run (all delivered); the Failed tab shows its empty state"
     },
     {
-      "name": "N=10 uses a checkpoint trained for N=10",
+      "name": "Reset starts a new backend episode at step 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reset clears the event timeline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switch to 10 robots reconfigures the backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=10 runs a checkpoint trained for 10 robots",
       "ok": true,
       "detail": "qmix_n10.npz"
     },
     {
       "name": "N=10 paused: all 10 robots rendered at backend cells",
       "ok": true,
-      "detail": "step 24"
+      "detail": "step 27"
     },
     {
-      "name": "fleet switch to N=20 reconfigures the backend",
+      "name": "switch to 20 robots reconfigures the backend",
       "ok": true,
-      "detail": "QMIX, qmix_n20.npz"
+      "detail": ""
     },
     {
-      "name": "N=20 uses a checkpoint trained for N=20",
+      "name": "N=20 runs a checkpoint trained for 20 robots",
       "ok": true,
       "detail": "qmix_n20.npz"
     },
     {
       "name": "N=20 paused: all 20 robots rendered at backend cells",
       "ok": true,
-      "detail": "step 25"
+      "detail": "step 27"
     },
     {
       "name": "second visitor gets a different session",
       "ok": true,
-      "detail": "f2d28644e702 vs 5024da85ee6c"
+      "detail": "242ba7a5e1e8 vs 6261d015d19b"
     },
     {
-      "name": "visitor B running does not move visitor A",
+      "name": "visitor B running does not change visitor A",
       "ok": true,
-      "detail": "A t=25 N=20; B t=21 N=5"
+      "detail": "A t=27 N=20; B t=23 N=5"
     },
     {
-      "name": "after a backend restart the page reconnects with a new session",
+      "name": "mobile: no horizontal scrolling",
       "ok": true,
-      "detail": "f2d28644e702 → 3cb657e8013d"
+      "detail": ""
     },
     {
-      "name": "no browser console errors",
+      "name": "mobile: controls come right after the warehouse view, before tasks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no horizontal scrolling",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "refresh opens a fresh session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "backend outage is shown clearly",
+      "ok": true,
+      "detail": " Reconnecting…"
+    },
+    {
+      "name": "controls are disabled while disconnected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the last state is marked as not live",
+      "ok": true,
+      "detail": "Connecting to the simulation server. The free server sleeps when idle and can take about a"
+    },
+    {
+      "name": "cold start: a new visitor sees a clear waiting message, not a fake simulation",
+      "ok": true,
+      "detail": "Connecting to the simulation server. The free server sleeps when idle and can take about a minute to"
+    },
+    {
+      "name": "cold start: the waiting visitor connects once the server is up",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "existing visitor reconnects with a new session and is told why",
+      "ok": true,
+      "detail": "e01333ca9212 → ef56344ffc31"
+    },
+    {
+      "name": "no unexpected browser console errors",
       "ok": true,
       "detail": ""
     }

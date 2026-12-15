@@ -1,0 +1,92 @@
+{
+  "QMIX-IQL/N=5": {
+    "metric": "completion_rate",
+    "pairs": 50,
+    "mean_difference": {
+      "mean": 0.019999999999999997,
+      "ci_low": 0.007999999999999998,
+      "ci_high": 0.033999999999999996,
+      "n": 50
+    },
+    "wilcoxon_p": 0.003892417122778628,
+    "qmix_better": 9,
+    "other_better": 0,
+    "ties": 41,
+    "holm_p": 0.01946208561389314
+  },
+  "QMIX-Rule-Based/N=5": {
+    "metric": "completion_rate",
+    "pairs": 50,
+    "mean_difference": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 50
+    },
+    "wilcoxon_p": 1.0,
+    "qmix_better": 0,
+    "other_better": 0,
+    "ties": 50,
+    "holm_p": 1.0
+  },
+  "QMIX-IQL/N=10": {
+    "metric": "completion_rate",
+    "pairs": 50,
+    "mean_difference": {
+      "mean": 0.008000000000000005,
+      "ci_low": 0.0020000000000000018,
+      "ci_high": 0.015000000000000006,
+      "n": 50
+    },
+    "wilcoxon_p": 0.02092133533779403,
+    "qmix_better": 8,
+    "other_better": 1,
+    "ties": 41,
+    "holm_p": 0.08368534135117613
+  },
+  "QMIX-Rule-Based/N=10": {
+    "metric": "completion_rate",
+    "pairs": 50,
+    "mean_difference": {
+      "mean": 0.0019999999999999996,
+      "ci_low": -0.0030000000000000027,
+      "ci_high": 0.009000000000000001,
+      "n": 50
+    },
+    "wilcoxon_p": 0.6547208460185769,
+    "qmix_better": 1,
+    "other_better": 1,
+    "ties": 48,
+    "holm_p": 1.0
+  },
+  "QMIX-IQL/N=20": {
+    "metric": "completion_rate",
+    "pairs": 50,
+    "mean_difference": {
+      "mean": 0.115,
+      "ci_low": 0.098,
+      "ci_high": 0.132,
+      "n": 50
+    },
+    "wilcoxon_p": 2.1389565661361997e-09,
+    "qmix_better": 47,
+    "other_better": 0,
+    "ties": 3,
+    "holm_p": 1.2833739396817198e-08
+  },
+  "QMIX-Rule-Based/N=20": {
+    "metric": "completion_rate",
+    "pairs": 50,
+    "mean_difference": {
+      "mean": -2.220446049250313e-18,
+      "ci_low": -0.0030000000000000027,
+      "ci_high": 0.003999999999999995,
+      "n": 50
+    },
+    "wilcoxon_p": 0.7054569861112734,
+    "qmix_better": 1,
+    "other_better": 3,
+    "ties": 46,
+    "holm_p": 1.0
+  }
+}

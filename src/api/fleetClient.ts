@@ -19,6 +19,8 @@ export interface PolicyInfo {
   episode?: number;
   trainingSeed?: number;
   validation?: Record<string, number> | null;
+  trainedFleetSize?: number;
+  envVersion?: string;
   note?: string;
 }
 
@@ -49,7 +51,16 @@ export interface FleetFrame {
   fleetSize: number; algorithm: Algorithm; policy: PolicyInfo; decisionMs: number;
   scenario: { split: string; index: number; horizon: number }; envVersion: string;
   state: { t: number; horizon: number; done: boolean; robots: FleetRobot[]; tasks: FleetTask[]; scheduledTasks: number };
-  metrics: FleetMetrics; events: { t: number; type: string; robot: number; reason?: string }[];
+  metrics: FleetMetrics; events: FleetEvent[];
+}
+
+/** A real environment event (src/fleet/env.py `_emit`). ids are per episode, in order. */
+export interface FleetEvent {
+  id: number; t: number;
+  type: 'task_released' | 'task_assigned' | 'picked_up' | 'delivered' | 'blocked' | 'stuck' | 'stalled'
+    | 'task_failed' | 'episode_finished' | string;
+  task?: number; robot?: number; reason?: string; other?: number; stage?: string;
+  delivered?: number; tasks?: number; quiet_steps?: number;
 }
 
 export interface Availability { algorithm: Algorithm; fleetSize: number; available: boolean; reason?: string | null;
@@ -72,12 +83,16 @@ export interface ClientSnapshot {
   error: string | null;
   notice: string | null;
   backendUrl: string;
+  /** events of the current episode accumulated across frames (deduplicated by id) */
+  eventLog: FleetEvent[];
 }
 
 export type Command =
   | { type: 'start' | 'pause' | 'resume' | 'reset' }
   | { type: 'set_speed'; speed: number }
   | { type: 'configure'; fleet_size?: number; algorithm?: Algorithm; speed?: number };
+
+const MAX_EVENT_LOG = 600;
 
 export function defaultBackendUrl(): string {
   const configured = import.meta.env.VITE_BACKEND_URL as string | undefined;
@@ -101,13 +116,25 @@ export class FleetClient {
   private snap: ClientSnapshot;
 
   constructor(private notify: (s: ClientSnapshot) => void, private backendUrl = defaultBackendUrl()) {
-    this.snap = { connection: 'connecting', config: null, frame: null, error: null, notice: null, backendUrl };
+    this.snap = { connection: 'connecting', config: null, frame: null, error: null, notice: null, backendUrl, eventLog: [] };
     void this.bootstrap();
   }
 
   private update(changes: Partial<ClientSnapshot>) {
+    if (changes.frame) changes = { ...changes, eventLog: this.mergeEvents(changes.frame) };
     this.snap = { ...this.snap, ...changes };
     if (!this.disposed) this.notify(this.snap);
+  }
+
+  /** Keep the full event history of the current episode; a new session or episode starts a new log. */
+  private mergeEvents(frame: FleetFrame): FleetEvent[] {
+    const prev = this.snap.frame;
+    const sameEpisode = prev && prev.sessionId === frame.sessionId && prev.episode === frame.episode;
+    const log = sameEpisode ? this.snap.eventLog : [];
+    const last = log.length ? log[log.length - 1].id : -1;
+    const fresh = (frame.events ?? []).filter(e => e.id > last);
+    const merged = fresh.length ? [...log, ...fresh] : log;
+    return merged.length > MAX_EVENT_LOG ? merged.slice(-MAX_EVENT_LOG) : merged;
   }
 
   private async http<T>(path: string, init?: RequestInit): Promise<T> {

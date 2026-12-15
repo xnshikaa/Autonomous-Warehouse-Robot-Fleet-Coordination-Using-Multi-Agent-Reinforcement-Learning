@@ -1,6 +1,15 @@
 # Rebuild changelog (branch `rebuild/qmix-end-to-end`)
 
-Newest first. Original history on `main` is untouched; legacy modules
+Newest first.
+
+## Final polish and audit
+- Dashboard: plain-language public view; session, checkpoint hash, run ids, latency and raw logs moved to a collapsed Technical details section; normal page scrolling; phone layout puts controls under the 3D view.
+- Tasks section redesigned (totals, Active/Waiting/Completed/Failed tabs, task cards with named stations, route bar and lifecycle stages, empty states, no horizontal scrolling).
+- Real event log in the environment (`FleetEnv.events`) streamed by the server and shown as a plain-language timeline with filters and history; tested 1:1 against metrics.
+- `tests/fleet/test_safety.py`: 28 deterministic safety tests (all collision types, shield on/off, atomic commit, deadlock, stations, counters).
+- Visitor E2E rewritten (46 checks incl. mobile, refresh, outage, cold start, completion).
+- Audit evaluations: reproduction of the pre-registered test run, 200 extra test scenarios, other-seed checkpoints (`results/fleet_v2/audit/`); `docs/rebuild/FINAL_AUDIT.md`.
+- Deployment on the existing free services: Render build/start commands unchanged, CORS for the public site and previews, backend URL in `.env.production`. Original history on `main` is untouched; legacy modules
 (`src/ai`, `src/marl`, `src/api/warehouse_backend.py`) are kept and their tests still run.
 
 ## Training

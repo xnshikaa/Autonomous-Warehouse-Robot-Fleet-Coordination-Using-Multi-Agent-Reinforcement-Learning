@@ -143,6 +143,9 @@ class FleetEnv:
             "max_quiet_steps": 0,
         }
         self._in_stall = False
+        # operational event log (real state transitions only), read by the live server
+        self.events: list[dict] = []
+        self._blocker: dict[int, int] = {}
         self._release_and_dispatch()
         for robot in self.robots:
             self._reset_progress(robot)
@@ -171,6 +174,10 @@ class FleetEnv:
                 masks[robot.rid, a] = a == WAIT or self.layout.is_free((robot.pos[0] + dx, robot.pos[1] + dy))
         return masks
 
+    def _emit(self, kind: str, t: int, **fields) -> None:
+        self.events.append({"id": len(self.events), "t": t, "type": kind,
+                            **{k: v for k, v in fields.items() if v is not None}})
+
     def _reset_progress(self, robot: Robot) -> None:
         d = self.distance(robot.pos, self.target(robot))
         robot.best_distance = d if d >= 0 else 10**6
@@ -181,6 +188,7 @@ class FleetEnv:
         for task in self.tasks:
             if task.status is TaskStatus.SCHEDULED and task.release_step <= self.t:
                 task.status = TaskStatus.PENDING
+                self._emit("task_released", self.t, task=task.task_id)
         pending = sorted((t for t in self.tasks if t.status is TaskStatus.PENDING),
                          key=lambda t: (t.release_step, t.task_id))
         for task in pending:
@@ -199,8 +207,10 @@ class FleetEnv:
             task.robot = robot.rid
             task.assigned_step = self.t
             self._reset_progress(robot)
+            self._emit("task_assigned", self.t, task=task.task_id, robot=robot.rid)
             if robot.pos == task.pickup:          # already standing on the station
                 self._pickup(robot, task)
+                self._emit("picked_up", self.t, task=task.task_id, robot=robot.rid)
 
     def _pickup(self, robot: Robot, task: Task) -> None:
         robot.carrying = True
@@ -261,6 +271,11 @@ class FleetEnv:
             robot.blocked_reason = reason.get(robot.rid) if robot.rid in stays and actions[robot.rid] != WAIT else None
             robot.pos = moved_to
         self._verify_physical(start, info)
+        for robot in self.robots:
+            if robot.blocked_reason:
+                self._emit("blocked", self.t + 1, robot=robot.rid, reason=robot.blocked_reason,
+                           other=self._blocker.get(robot.rid))
+        self._blocker = {}
 
         # --- 5: task events
         for robot in self.robots:
@@ -280,6 +295,7 @@ class FleetEnv:
                 if not robot.carrying and robot.pos == task.pickup:
                     self._pickup(robot, task)
                     info.picked_up.append(robot.rid)
+                    self._emit("picked_up", self.t + 1, task=task.task_id, robot=robot.rid)
                     rewards[robot.rid] += cfg["pickup"]
                 elif robot.carrying and robot.pos == task.dock:
                     robot.carrying = False
@@ -287,6 +303,7 @@ class FleetEnv:
                     task.status = TaskStatus.DELIVERED
                     task.delivered_step = self.t + 1
                     info.delivered.append(robot.rid)
+                    self._emit("delivered", self.t + 1, task=task.task_id, robot=robot.rid)
                     rewards[robot.rid] += cfg["delivery"]
                     self._reset_progress(robot)
             elif moved:
@@ -319,12 +336,14 @@ class FleetEnv:
                 if robot.no_progress >= STUCK_STEPS and not robot.stuck:
                     robot.stuck = True
                     self.stats["stuck_events"] += 1
+                    self._emit("stuck", self.t, robot=robot.rid, task=robot.task)
         quiet = self.t - self.last_event_step
         if open_tasks:
             self.stats["max_quiet_steps"] = max(self.stats["max_quiet_steps"], quiet)
         if open_tasks and quiet >= STALL_STEPS and not self._in_stall:
             self._in_stall = True
             self.stats["stall_windows"] += 1
+            self._emit("stalled", self.t, quiet_steps=quiet)
         elif quiet < STALL_STEPS:
             self._in_stall = False
 
@@ -341,6 +360,9 @@ class FleetEnv:
                 if task.status is not TaskStatus.DELIVERED:
                     task.failure_reason = task.status.value
                     task.status = TaskStatus.FAILED
+                    self._emit("task_failed", self.t, task=task.task_id, robot=task.robot, stage=task.failure_reason)
+            self._emit("episode_finished", self.t, delivered=sum(t.status is TaskStatus.DELIVERED for t in self.tasks),
+                       tasks=len(self.tasks), reason="all_delivered" if all_delivered else "horizon")
         team = float(rewards.mean())
         return rewards, team, self.done, info
 
@@ -356,10 +378,12 @@ class FleetEnv:
         occupant = {pos: rid for rid, pos in start.items()}
         stays = {rid for rid in start if dest[rid] == start[rid]}
 
-        def block(rid: int, kind: str) -> None:
+        def block(rid: int, kind: str, other: int | None = None) -> None:
             if rid in stays:
                 return
             stays.add(rid)
+            if other is not None:
+                self._blocker[rid] = other
             if self.shield:
                 reason[rid] = kind
                 info.interventions[kind] += 1
@@ -377,8 +401,8 @@ class FleetEnv:
                 info.conflict_events += 1
                 if not self.shield:
                     info.collisions += 1
-                block(rid, "swap")
-                block(other, "swap")
+                block(rid, "swap", other)
+                block(other, "swap", rid)
 
         changed = True
         while changed:
@@ -397,7 +421,7 @@ class FleetEnv:
                         winner = min(ids, key=lambda r: (not self.robots[r].carrying, r))
                         for rid in ids:
                             if rid != winner:
-                                block(rid, "robot_conflict")
+                                block(rid, "robot_conflict", winner)
                     else:
                         info.collisions += 1
                         for rid in ids:
@@ -413,7 +437,7 @@ class FleetEnv:
                         info.collisions += 1
                         # the stationary robot is hit as well
                         rewards[other] += cfg["collision"]
-                    block(rid, "occupied")
+                    block(rid, "occupied", other)
                     changed = True
         return stays
 

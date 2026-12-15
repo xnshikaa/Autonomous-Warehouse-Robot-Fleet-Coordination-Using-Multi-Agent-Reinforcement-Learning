@@ -117,7 +117,8 @@ class LearnedPolicy:
         m = self.metadata
         return {"algorithm": self.algorithm, "checkpoint": self.path.name, "sha256": self.sha256[:16],
                 "runId": m.get("run_id"), "episode": m.get("episode"), "trainingSeed": m.get("seed"),
-                "validation": m.get("validation")}
+                "validation": m.get("validation"), "trainedFleetSize": (m.get("architecture") or {}).get("num_agents"),
+                "envVersion": m.get("env_version")}
 
 
 def load_policy(algorithm: str, env: FleetEnv, checkpoint: str | Path | None = None):

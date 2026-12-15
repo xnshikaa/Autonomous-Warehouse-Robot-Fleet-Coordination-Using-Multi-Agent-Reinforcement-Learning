@@ -47,6 +47,7 @@ DEFAULT_REGISTRY = ROOT / "models" / "registry.json"
 # The public site and its Vercel preview deployments; override with ALLOWED_ORIGINS / ALLOWED_ORIGIN_REGEX.
 DEFAULT_ORIGINS = "https://marl-qmix-warehouse-3d.vercel.app,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:4173"
 DEFAULT_ORIGIN_REGEX = r"https://marl-qmix-warehouse-3d(-[a-z0-9-]+)?\.vercel\.app"
+EVENTS_PER_FRAME = 60
 MAX_SESSIONS = int(os.environ.get("MAX_SESSIONS", "30"))
 IDLE_TIMEOUT = float(os.environ.get("SESSION_IDLE_SECONDS", "900"))
 LIVE_SCENARIO_RANGE = 10_000
@@ -121,7 +122,6 @@ class Session:
     sockets: set = field(default_factory=set)
     task: asyncio.Task | None = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    recent_events: list = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self._build()
@@ -138,7 +138,6 @@ class Session:
         self.policy = load_policy(self.algorithm, self.env, self.registry.checkpoint(self.algorithm, self.fleet_size))
         self.episode += 1
         self.status = "ready"
-        self.recent_events = []
         self.decision_ms = 0.0
 
     def reset(self) -> None:
@@ -162,15 +161,7 @@ class Session:
         t0 = time.perf_counter()
         actions = self.policy.act()
         self.decision_ms = (time.perf_counter() - t0) * 1000
-        _, _, done, info = self.env.step(actions)
-        step = self.env.t
-        for rid in info.picked_up:
-            self.recent_events.append({"t": step, "type": "pickup", "robot": rid})
-        for rid in info.delivered:
-            self.recent_events.append({"t": step, "type": "delivery", "robot": rid})
-        for rid, reason in ((r.rid, r.blocked_reason) for r in self.env.robots if r.blocked_reason):
-            self.recent_events.append({"t": step, "type": "intervention", "robot": rid, "reason": reason})
-        self.recent_events = self.recent_events[-40:]
+        _, _, done, _ = self.env.step(actions)
         if done:
             self.status = "finished"
 
@@ -183,7 +174,9 @@ class Session:
             "algorithm": self.algorithm, "policy": self.policy.describe(), "decisionMs": round(self.decision_ms, 3),
             "scenario": {"split": "live", "index": self.scenario_index, "horizon": self.env.horizon},
             "envVersion": ENV_VERSION, "state": self.env.snapshot(), "metrics": metrics,
-            "events": self.recent_events[-15:],
+            # real environment events (task lifecycle, safety blocks, stuck robots), newest last;
+            # ids are per episode so the client can merge frames without duplicates
+            "events": self.env.events[-EVENTS_PER_FRAME:],
         }
 
 

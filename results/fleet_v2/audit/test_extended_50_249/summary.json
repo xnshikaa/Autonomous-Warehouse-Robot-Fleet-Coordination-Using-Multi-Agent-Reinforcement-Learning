@@ -1,0 +1,1547 @@
+{
+  "IQL/N=5/shield=off": {
+    "episodes": 200,
+    "total_delivered": 1794,
+    "total_tasks": 2000,
+    "stalled_episodes": 82,
+    "mean_decision_ms": 0.06806204844364254,
+    "completion_rate": {
+      "mean": 0.897,
+      "ci_low": 0.8719999999999999,
+      "ci_high": 0.9205000000000001,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 8.97,
+      "ci_low": 8.72,
+      "ci_high": 9.205,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 73.88652182539681,
+      "ci_low": 71.08958010912698,
+      "ci_high": 76.85584211309524,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 65.29522619047619,
+      "ci_low": 62.67313943452382,
+      "ci_high": 68.1933746031746,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 5.8497952777843985,
+      "ci_low": 5.573647430535618,
+      "ci_high": 6.122261630646895,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 57.285,
+      "ci_low": 49.355,
+      "ci_high": 65.575125,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 57.285,
+      "ci_low": 49.355,
+      "ci_high": 65.575125,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.675,
+      "ci_low": 0.425,
+      "ci_high": 0.98,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 3.09,
+      "ci_low": 2.685,
+      "ci_high": 3.495,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 54.53796825396826,
+      "ci_low": 53.238948412698406,
+      "ci_high": 56.03927733134921,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 108.62,
+      "ci_low": 93.429,
+      "ci_high": 124.49,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 5.6,
+      "ci_low": 3.94,
+      "ci_high": 7.505,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 103.02,
+      "ci_low": 88.135,
+      "ci_high": 118.795875,
+      "n": 200
+    },
+    "steps": {
+      "mean": 163.595,
+      "ci_low": 159.064875,
+      "ci_high": 168.17049999999998,
+      "n": 200
+    }
+  },
+  "IQL/N=5/shield=on": {
+    "episodes": 200,
+    "total_delivered": 1970,
+    "total_tasks": 2000,
+    "stalled_episodes": 18,
+    "mean_decision_ms": 0.06800987329941266,
+    "completion_rate": {
+      "mean": 0.985,
+      "ci_low": 0.978,
+      "ci_high": 0.9915,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 9.85,
+      "ci_low": 9.78,
+      "ci_high": 9.915,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 59.97790079365079,
+      "ci_low": 58.577406646825395,
+      "ci_high": 61.4535585813492,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 53.464527777777775,
+      "ci_low": 52.6860560515873,
+      "ci_high": 54.293931746031745,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 7.41676093673967,
+      "ci_low": 7.244072491174194,
+      "ci_high": 7.582101579811665,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 8.155,
+      "ci_low": 4.939875000000001,
+      "ci_high": 12.17,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 5.41,
+      "ci_low": 3.8,
+      "ci_high": 7.42,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.34,
+      "ci_low": 0.145,
+      "ci_high": 0.615,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 0.985,
+      "ci_low": 0.8,
+      "ci_high": 1.18,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 52.71031547619048,
+      "ci_low": 52.03917698412699,
+      "ci_high": 53.4141414186508,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 9.595,
+      "ci_low": 6.34,
+      "ci_high": 13.615124999999999,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 2.525,
+      "ci_low": 1.565,
+      "ci_high": 3.635,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 7.07,
+      "ci_low": 4.01,
+      "ci_high": 10.92,
+      "n": 200
+    },
+    "steps": {
+      "mean": 136.75,
+      "ci_low": 133.595,
+      "ci_high": 140.14,
+      "n": 200
+    }
+  },
+  "IQL/N=10/shield=off": {
+    "episodes": 200,
+    "total_delivered": 3315,
+    "total_tasks": 4000,
+    "stalled_episodes": 93,
+    "mean_decision_ms": 0.1277253183743157,
+    "completion_rate": {
+      "mean": 0.82875,
+      "ci_low": 0.80325,
+      "ci_high": 0.8527499999999999,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 16.575,
+      "ci_low": 16.065,
+      "ci_high": 17.055,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 75.75881069925516,
+      "ci_low": 73.6578748484869,
+      "ci_high": 77.8244043758572,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 66.61711954428442,
+      "ci_low": 64.84303668188375,
+      "ci_high": 68.42419267300575,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 8.929056914029204,
+      "ci_low": 8.559858059154617,
+      "ci_high": 9.309200094719335,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 172.135,
+      "ci_low": 159.844875,
+      "ci_high": 184.89024999999998,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 172.135,
+      "ci_low": 159.844875,
+      "ci_high": 184.89024999999998,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 4.755,
+      "ci_low": 4.175,
+      "ci_high": 5.37,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 9.115,
+      "ci_low": 8.379875,
+      "ci_high": 9.875,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 53.77114415473588,
+      "ci_low": 52.87458261849788,
+      "ci_high": 54.663253040666326,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 363.59,
+      "ci_low": 334.188375,
+      "ci_high": 394.1805,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 54.725,
+      "ci_low": 44.63,
+      "ci_high": 66.075125,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 308.865,
+      "ci_low": 286.549875,
+      "ci_high": 331.86075,
+      "n": 200
+    },
+    "steps": {
+      "mean": 190.59,
+      "ci_low": 187.68,
+      "ci_high": 193.285,
+      "n": 200
+    }
+  },
+  "IQL/N=10/shield=on": {
+    "episodes": 200,
+    "total_delivered": 3906,
+    "total_tasks": 4000,
+    "stalled_episodes": 65,
+    "mean_decision_ms": 0.12202487229194675,
+    "completion_rate": {
+      "mean": 0.9765,
+      "ci_low": 0.971,
+      "ci_high": 0.9815,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 19.53,
+      "ci_low": 19.42,
+      "ci_high": 19.63,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 56.80558651530788,
+      "ci_low": 55.759441036721704,
+      "ci_high": 57.911297005073955,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 51.63812951496388,
+      "ci_low": 50.947705725404205,
+      "ci_high": 52.3423556759546,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 12.925428175570573,
+      "ci_low": 12.518971190961413,
+      "ci_high": 13.324749403731982,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 55.105,
+      "ci_low": 48.309875000000005,
+      "ci_high": 62.43137499999998,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 30.745,
+      "ci_low": 27.565,
+      "ci_high": 34.185125,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 9.27,
+      "ci_low": 7.055,
+      "ci_high": 11.66,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 1.935,
+      "ci_low": 1.69,
+      "ci_high": 2.195,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 49.89451029841761,
+      "ci_low": 49.26415562865497,
+      "ci_high": 50.53852577453131,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 47.99,
+      "ci_low": 41.554875,
+      "ci_high": 55.100125,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 7.89,
+      "ci_low": 6.349875,
+      "ci_high": 9.555,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 40.1,
+      "ci_low": 34.439875,
+      "ci_high": 46.410124999999994,
+      "n": 200
+    },
+    "steps": {
+      "mean": 158.34,
+      "ci_low": 153.804875,
+      "ci_high": 162.940125,
+      "n": 200
+    }
+  },
+  "IQL/N=20/shield=off": {
+    "episodes": 200,
+    "total_delivered": 2019,
+    "total_tasks": 8000,
+    "stalled_episodes": 146,
+    "mean_decision_ms": 0.19892825575003173,
+    "completion_rate": {
+      "mean": 0.252375,
+      "ci_low": 0.22399687499999998,
+      "ci_high": 0.28225,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 10.095,
+      "ci_low": 8.959875,
+      "ci_high": 11.29,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 72.66688364914954,
+      "ci_low": 69.74847588692231,
+      "ci_high": 75.60059760386645,
+      "n": 198
+    },
+    "avg_service_time": {
+      "mean": 70.1692942107804,
+      "ci_low": 67.61666563699988,
+      "ci_high": 72.77251485353871,
+      "n": 198
+    },
+    "throughput_per_100_steps": {
+      "mean": 5.0475,
+      "ci_low": 4.4799375,
+      "ci_high": 5.645,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 497.58,
+      "ci_low": 479.0745,
+      "ci_high": 516.3305,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 497.58,
+      "ci_low": 479.0745,
+      "ci_high": 516.3305,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 4.105,
+      "ci_low": 2.4498750000000005,
+      "ci_high": 6.195124999999998,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 31.89,
+      "ci_low": 31.315,
+      "ci_high": 32.46,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 52.013737134077424,
+      "ci_low": 50.52454934473975,
+      "ci_high": 53.529996617591976,
+      "n": 198
+    },
+    "wait_steps": {
+      "mean": 1844.225,
+      "ci_low": 1775.749625,
+      "ci_high": 1911.115125,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 962.79,
+      "ci_low": 898.708375,
+      "ci_high": 1027.897,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 881.435,
+      "ci_low": 850.19475,
+      "ci_high": 913.095125,
+      "n": 200
+    },
+    "steps": {
+      "mean": 200.0,
+      "ci_low": 200.0,
+      "ci_high": 200.0,
+      "n": 200
+    }
+  },
+  "IQL/N=20/shield=on": {
+    "episodes": 200,
+    "total_delivered": 7271,
+    "total_tasks": 8000,
+    "stalled_episodes": 0,
+    "mean_decision_ms": 0.234853981102302,
+    "completion_rate": {
+      "mean": 0.9088749999999999,
+      "ci_low": 0.8997499999999999,
+      "ci_high": 0.9173750000000002,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 36.355,
+      "ci_low": 35.99,
+      "ci_high": 36.695,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 85.85984017259078,
+      "ci_low": 84.77451713286924,
+      "ci_high": 86.95948158853447,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 73.70942827482573,
+      "ci_low": 72.94472627733643,
+      "ci_high": 74.53177974587021,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 18.220230783641753,
+      "ci_low": 18.02520740450714,
+      "ci_high": 18.405515084324364,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 177.69,
+      "ci_low": 170.95,
+      "ci_high": 184.57537499999998,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 141.005,
+      "ci_low": 136.635,
+      "ci_high": 145.50525,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.92,
+      "ci_low": 0.565,
+      "ci_high": 1.3301249999999982,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 12.93,
+      "ci_low": 12.335,
+      "ci_high": 13.530124999999998,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 67.54748612540706,
+      "ci_low": 66.91418422248927,
+      "ci_high": 68.19904462657276,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 286.94,
+      "ci_low": 275.145,
+      "ci_high": 299.16512500000005,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 161.0,
+      "ci_low": 152.639875,
+      "ci_high": 170.115,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 125.94,
+      "ci_low": 119.635,
+      "ci_high": 132.505125,
+      "n": 200
+    },
+    "steps": {
+      "mean": 199.61,
+      "ci_low": 199.205,
+      "ci_high": 199.91,
+      "n": 200
+    }
+  },
+  "QMIX/N=5/shield=off": {
+    "episodes": 200,
+    "total_delivered": 1580,
+    "total_tasks": 2000,
+    "stalled_episodes": 113,
+    "mean_decision_ms": 0.06879876367277671,
+    "completion_rate": {
+      "mean": 0.79,
+      "ci_low": 0.7565000000000001,
+      "ci_high": 0.8225,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 7.9,
+      "ci_low": 7.565,
+      "ci_high": 8.225,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 65.02538286671454,
+      "ci_low": 61.61116948831459,
+      "ci_high": 68.57065894950945,
+      "n": 199
+    },
+    "avg_service_time": {
+      "mean": 57.49296881231554,
+      "ci_low": 54.41594644851241,
+      "ci_high": 60.801396915131214,
+      "n": 199
+    },
+    "throughput_per_100_steps": {
+      "mean": 5.027624920230972,
+      "ci_low": 4.678635791542208,
+      "ci_high": 5.379196883883301,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 155.54,
+      "ci_low": 140.78975,
+      "ci_high": 170.325,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 155.54,
+      "ci_low": 140.78975,
+      "ci_high": 170.325,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.69,
+      "ci_low": 0.415,
+      "ci_high": 1.02,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 3.765,
+      "ci_low": 3.415,
+      "ci_high": 4.11,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 41.92146047698812,
+      "ci_low": 40.704438212889855,
+      "ci_high": 43.50472890244876,
+      "n": 199
+    },
+    "wait_steps": {
+      "mean": 299.295,
+      "ci_low": 270.829125,
+      "ci_high": 328.235875,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 10.9,
+      "ci_low": 8.129875,
+      "ci_high": 14.085125,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 288.395,
+      "ci_low": 260.85925000000003,
+      "ci_high": 316.03562500000004,
+      "n": 200
+    },
+    "steps": {
+      "mean": 174.42,
+      "ci_low": 169.135,
+      "ci_high": 179.405125,
+      "n": 200
+    }
+  },
+  "QMIX/N=5/shield=on": {
+    "episodes": 200,
+    "total_delivered": 1998,
+    "total_tasks": 2000,
+    "stalled_episodes": 3,
+    "mean_decision_ms": 0.06944263441389349,
+    "completion_rate": {
+      "mean": 0.9990000000000001,
+      "ci_low": 0.9969999999999999,
+      "ci_high": 1.0,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 9.99,
+      "ci_low": 9.97,
+      "ci_high": 10.0,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 43.715,
+      "ci_low": 43.0004875,
+      "ci_high": 44.470512500000005,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 40.169875,
+      "ci_low": 39.731996875,
+      "ci_high": 40.639390625000004,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 9.09263642198249,
+      "ci_low": 8.961933719847748,
+      "ci_high": 9.223277726007787,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 4.335,
+      "ci_low": 3.415,
+      "ci_high": 5.43,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 3.94,
+      "ci_low": 3.175,
+      "ci_high": 4.89,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.01,
+      "ci_low": 0.0,
+      "ci_high": 0.03,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 0.075,
+      "ci_low": 0.025,
+      "ci_high": 0.135,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 39.73825,
+      "ci_low": 39.314750000000004,
+      "ci_high": 40.1875,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 5.0,
+      "ci_low": 3.525,
+      "ci_high": 6.895,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 1.22,
+      "ci_low": 0.579875,
+      "ci_high": 2.0851249999999983,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 3.78,
+      "ci_low": 2.855,
+      "ci_high": 4.875,
+      "n": 200
+    },
+    "steps": {
+      "mean": 111.145,
+      "ci_low": 109.485,
+      "ci_high": 112.885,
+      "n": 200
+    }
+  },
+  "QMIX/N=10/shield=off": {
+    "episodes": 200,
+    "total_delivered": 3079,
+    "total_tasks": 4000,
+    "stalled_episodes": 80,
+    "mean_decision_ms": 0.12231765971358957,
+    "completion_rate": {
+      "mean": 0.76975,
+      "ci_low": 0.7425,
+      "ci_high": 0.79675,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 15.395,
+      "ci_low": 14.85,
+      "ci_high": 15.935,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 82.05666448057876,
+      "ci_low": 78.99940585172372,
+      "ci_high": 85.1434566834331,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 72.91667442258463,
+      "ci_low": 70.20078941607713,
+      "ci_high": 75.74854434696442,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 8.145335311991897,
+      "ci_low": 7.765061741837453,
+      "ci_high": 8.53930820215412,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 347.01,
+      "ci_low": 326.925,
+      "ci_high": 367.04575,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 347.01,
+      "ci_low": 326.925,
+      "ci_high": 367.04575,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 7.18,
+      "ci_low": 5.62,
+      "ci_high": 8.925,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 10.87,
+      "ci_low": 10.2,
+      "ci_high": 11.535,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 46.81542888612935,
+      "ci_low": 45.97862791831008,
+      "ci_high": 47.69058464746307,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 680.6,
+      "ci_low": 639.40375,
+      "ci_high": 721.616,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 50.025,
+      "ci_low": 44.164875,
+      "ci_high": 56.34025,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 630.575,
+      "ci_low": 592.36425,
+      "ci_high": 668.240625,
+      "n": 200
+    },
+    "steps": {
+      "mean": 193.725,
+      "ci_low": 191.124875,
+      "ci_high": 196.01,
+      "n": 200
+    }
+  },
+  "QMIX/N=10/shield=on": {
+    "episodes": 200,
+    "total_delivered": 3981,
+    "total_tasks": 4000,
+    "stalled_episodes": 24,
+    "mean_decision_ms": 0.1240876963656585,
+    "completion_rate": {
+      "mean": 0.99525,
+      "ci_low": 0.9927499999999999,
+      "ci_high": 0.9972500000000001,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 19.905,
+      "ci_low": 19.855,
+      "ci_high": 19.945,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 45.39596826625387,
+      "ci_low": 44.74881331269351,
+      "ci_high": 46.0776679373065,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 41.78023684210526,
+      "ci_low": 41.35073914473684,
+      "ci_high": 42.22650855263157,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 16.222199691681354,
+      "ci_low": 15.850923751282076,
+      "ci_high": 16.573575851990597,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 22.025,
+      "ci_low": 18.72,
+      "ci_high": 25.82,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 17.855,
+      "ci_low": 15.58,
+      "ci_high": 20.490124999999995,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.055,
+      "ci_low": 0.02,
+      "ci_high": 0.1,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 0.3,
+      "ci_low": 0.2,
+      "ci_high": 0.41,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 40.889874613003094,
+      "ci_low": 40.53110147058823,
+      "ci_high": 41.26431710526316,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 20.105,
+      "ci_low": 16.485,
+      "ci_high": 24.425124999999998,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 4.18,
+      "ci_low": 2.694875,
+      "ci_high": 5.900124999999998,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 15.925,
+      "ci_low": 13.18,
+      "ci_high": 19.270124999999997,
+      "n": 200
+    },
+    "steps": {
+      "mean": 126.815,
+      "ci_low": 123.33,
+      "ci_high": 130.565125,
+      "n": 200
+    }
+  },
+  "QMIX/N=20/shield=off": {
+    "episodes": 200,
+    "total_delivered": 5773,
+    "total_tasks": 8000,
+    "stalled_episodes": 44,
+    "mean_decision_ms": 0.20784023619197078,
+    "completion_rate": {
+      "mean": 0.721625,
+      "ci_low": 0.6955000000000001,
+      "ci_high": 0.746878125,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 28.865,
+      "ci_low": 27.82,
+      "ci_high": 29.875124999999997,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 75.67984935365712,
+      "ci_low": 73.96927230091009,
+      "ci_high": 77.4271170061833,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 65.76946854781231,
+      "ci_low": 64.43953618889616,
+      "ci_high": 67.13990021720876,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 14.57527539348822,
+      "ci_low": 14.008137854439077,
+      "ci_high": 15.133760569325649,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 723.34,
+      "ci_low": 677.799625,
+      "ci_high": 769.295125,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 723.34,
+      "ci_low": 677.799625,
+      "ci_high": 769.295125,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.125,
+      "ci_low": 0.04,
+      "ci_high": 0.245,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 19.51,
+      "ci_low": 18.485,
+      "ci_high": 20.540124999999996,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 50.188192095510104,
+      "ci_low": 49.572149132611095,
+      "ci_high": 50.832081304350375,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 1363.795,
+      "ci_low": 1290.46725,
+      "ci_high": 1437.7269999999999,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 222.54,
+      "ci_low": 210.944875,
+      "ci_high": 234.18624999999997,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 1141.255,
+      "ci_low": 1073.5661249999998,
+      "ci_high": 1209.5345,
+      "n": 200
+    },
+    "steps": {
+      "mean": 198.87,
+      "ci_low": 197.825,
+      "ci_high": 199.7,
+      "n": 200
+    }
+  },
+  "QMIX/N=20/shield=on": {
+    "episodes": 200,
+    "total_delivered": 7934,
+    "total_tasks": 8000,
+    "stalled_episodes": 33,
+    "mean_decision_ms": 0.20065241454330235,
+    "completion_rate": {
+      "mean": 0.99175,
+      "ci_low": 0.9888749999999998,
+      "ci_high": 0.994375,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 39.67,
+      "ci_low": 39.555,
+      "ci_high": 39.775,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 54.609280500344354,
+      "ci_low": 53.937091208807495,
+      "ci_high": 55.29183573134637,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 49.82297965159731,
+      "ci_low": 49.35986859356529,
+      "ci_high": 50.28463962121058,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 26.84043515695307,
+      "ci_low": 26.17878975620608,
+      "ci_high": 27.48826125775138,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 71.775,
+      "ci_low": 68.51975,
+      "ci_high": 75.420125,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 63.07,
+      "ci_low": 60.665,
+      "ci_high": 65.765,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.945,
+      "ci_low": 0.2,
+      "ci_high": 1.86,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 1.42,
+      "ci_low": 1.165,
+      "ci_high": 1.69,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 46.737495307405524,
+      "ci_low": 46.34112180518367,
+      "ci_high": 47.13392145054379,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 140.26,
+      "ci_low": 132.659625,
+      "ci_high": 148.185125,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 90.43,
+      "ci_low": 84.42987500000001,
+      "ci_high": 96.685375,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 49.83,
+      "ci_low": 46.814875,
+      "ci_high": 53.27524999999999,
+      "n": 200
+    },
+    "steps": {
+      "mean": 152.79,
+      "ci_low": 148.96,
+      "ci_high": 156.710125,
+      "n": 200
+    }
+  },
+  "Rule-Based/N=5/shield=on": {
+    "episodes": 200,
+    "total_delivered": 2000,
+    "total_tasks": 2000,
+    "stalled_episodes": 0,
+    "mean_decision_ms": 0.39570485165528807,
+    "completion_rate": {
+      "mean": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 10.0,
+      "ci_low": 10.0,
+      "ci_high": 10.0,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 43.825,
+      "ci_low": 43.105,
+      "ci_high": 44.569024999999996,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 40.1505,
+      "ci_low": 39.743475,
+      "ci_high": 40.5580125,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 9.226803781507353,
+      "ci_low": 9.11338026441978,
+      "ci_high": 9.340523332692038,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 40.121,
+      "ci_low": 39.715987500000004,
+      "ci_high": 40.5275,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 0.295,
+      "ci_low": 0.21,
+      "ci_high": 0.385,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 0.295,
+      "ci_low": 0.21,
+      "ci_high": 0.385,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "steps": {
+      "mean": 109.215,
+      "ci_low": 107.915,
+      "ci_high": 110.525,
+      "n": 200
+    }
+  },
+  "Rule-Based/N=10/shield=on": {
+    "episodes": 200,
+    "total_delivered": 3996,
+    "total_tasks": 4000,
+    "stalled_episodes": 2,
+    "mean_decision_ms": 0.8461373083411299,
+    "completion_rate": {
+      "mean": 0.9990000000000001,
+      "ci_low": 0.9975,
+      "ci_high": 1.0,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 19.98,
+      "ci_low": 19.95,
+      "ci_high": 20.0,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 49.04622222222222,
+      "ci_low": 48.44650208333333,
+      "ci_high": 49.674480555555554,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 44.532777777777774,
+      "ci_low": 44.171994444444444,
+      "ci_high": 44.911615972222215,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 16.903610896568363,
+      "ci_low": 16.71332299773561,
+      "ci_high": 17.078514962494012,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 0.04,
+      "ci_low": 0.01,
+      "ci_high": 0.075,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 44.360166666666665,
+      "ci_low": 44.00057291666666,
+      "ci_high": 44.7378375,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 6.41,
+      "ci_low": 3.35,
+      "ci_high": 11.16,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 6.41,
+      "ci_low": 3.35,
+      "ci_high": 11.16,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "steps": {
+      "mean": 119.03,
+      "ci_low": 117.62,
+      "ci_high": 120.655125,
+      "n": 200
+    }
+  },
+  "Rule-Based/N=20/shield=on": {
+    "episodes": 200,
+    "total_delivered": 7957,
+    "total_tasks": 8000,
+    "stalled_episodes": 8,
+    "mean_decision_ms": 1.9843095874523302,
+    "completion_rate": {
+      "mean": 0.9946250000000001,
+      "ci_low": 0.9890000000000001,
+      "ci_high": 0.9986250000000001,
+      "n": 200
+    },
+    "delivered": {
+      "mean": 39.785,
+      "ci_low": 39.56,
+      "ci_high": 39.945,
+      "n": 200
+    },
+    "avg_delivery_time": {
+      "mean": 61.355774187377705,
+      "ci_low": 60.62805771696707,
+      "ci_high": 62.07190546619851,
+      "n": 200
+    },
+    "avg_service_time": {
+      "mean": 54.52498840266986,
+      "ci_low": 54.10217294101755,
+      "ci_high": 54.932339153383516,
+      "n": 200
+    },
+    "throughput_per_100_steps": {
+      "mean": 27.501865254748733,
+      "ci_low": 27.103040945615838,
+      "ci_high": 27.881094642984884,
+      "n": 200
+    },
+    "physical_collisions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "safety_interventions": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "conflict_events": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_attempts_blocked": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "corridor_violations": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "stuck_events": {
+      "mean": 1.135,
+      "ci_low": 0.92,
+      "ci_high": 1.4,
+      "n": 200
+    },
+    "avg_path_length": {
+      "mean": 53.87405704624858,
+      "ci_low": 53.44804272591802,
+      "ci_high": 54.27744463910148,
+      "n": 200
+    },
+    "wait_steps": {
+      "mean": 51.795,
+      "ci_low": 32.719625,
+      "ci_high": 77.47612499999998,
+      "n": 200
+    },
+    "voluntary_wait_steps": {
+      "mean": 51.795,
+      "ci_low": 32.719625,
+      "ci_high": 77.47612499999998,
+      "n": 200
+    },
+    "blocked_steps": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n": 200
+    },
+    "steps": {
+      "mean": 146.14,
+      "ci_low": 144.164875,
+      "ci_high": 148.205125,
+      "n": 200
+    }
+  }
+}
