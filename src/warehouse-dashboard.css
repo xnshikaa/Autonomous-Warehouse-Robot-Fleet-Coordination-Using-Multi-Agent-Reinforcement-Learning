@@ -20,7 +20,7 @@
 .warehouse-legend { display:flex; gap:.45rem 1rem; flex-wrap:wrap; padding:.7rem; font-size:.85rem; color:#d0dbd8; }
 .warehouse-legend span { display:inline-flex; align-items:center; gap:.35rem; }
 .swatch { display:inline-block; width:.7rem; height:.7rem; border-radius:50%; }
-.pickup { background:#f59e0b; } .delivery { background:#10b981; }
+.pickup { background:#f59e0b; } .delivery { background:#78dc4d; } .charging { background:#38bdf8; } .staging { background:#94a3b8; }
 .corridor { background:repeating-linear-gradient(45deg,#f59e0b 0 3px,#283238 3px 6px); border-radius:2px; }
 .control-sidebar { display:grid; gap:.75rem; }
 .side-panel { padding:.8rem; display:grid; gap:.65rem; }

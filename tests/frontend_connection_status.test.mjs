@@ -24,3 +24,16 @@ assert.deepEqual(markLocalFallback({ isDemoMode: false, isConnectedToBackend: tr
 });
 
 console.log('frontend connection status: 6 assertions passed');
+const endpointSource = await readFile(new URL('../src/api/warehouseEndpoint.ts', import.meta.url), 'utf8');
+const endpointModule = { exports: {} };
+const endpointJS = ts.transpileModule(endpointSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+new Function('exports', 'module', endpointJS)(endpointModule.exports, endpointModule);
+const { resolveWsUrl, HOSTED_WS_URL, LOCAL_WS_URL } = endpointModule.exports;
+const site = 'marl-qmix-warehouse-3d.vercel.app';
+assert.equal(resolveWsUrl(site, 'wss://marl-warehouse-backend.onrender.com/ws'), HOSTED_WS_URL);
+assert.equal(resolveWsUrl(site, 'wss://old-tunnel.trycloudflare.com/ws'), HOSTED_WS_URL);
+assert.equal(resolveWsUrl(site, LOCAL_WS_URL), HOSTED_WS_URL);
+assert.equal(resolveWsUrl(site, 'invalid'), HOSTED_WS_URL);
+assert.equal(resolveWsUrl(site, 'wss://custom.example.org/ws'), 'wss://custom.example.org/ws');
+assert.equal(resolveWsUrl('localhost', LOCAL_WS_URL), LOCAL_WS_URL);
+console.log('warehouse endpoint: 6 assertions passed');

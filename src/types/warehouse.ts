@@ -190,6 +190,8 @@ export interface WarehouseState {
   streamId?: string;
   missionSeed?: number;
   referenceSeed?: number;
+  qmixDemoMission?: boolean;
+  qmixDemoSeed?: number;
   /** Present for backend state; local providers may omit it. */
   simulationPaused?: boolean;
   simulationFinished?: boolean;

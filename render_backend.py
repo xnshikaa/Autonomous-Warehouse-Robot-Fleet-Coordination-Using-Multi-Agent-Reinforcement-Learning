@@ -24,7 +24,7 @@ def create_hosted_app():
                 if not checkpoint.exists():
                     raise FileNotFoundError(f"Missing {algorithm} N={fleet} checkpoint: {checkpoint.name}")
                 os.environ[key] = str(checkpoint)
-    return create_app(policy_source="auto")
+    return create_app(policy_source="auto", interval_seconds=0.35)
 
 
 app = create_hosted_app()

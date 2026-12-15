@@ -55,10 +55,11 @@ export class RobotSystem {
         const dz = targetWorld.z - anim.targetPos.z;
         anim.tweenPos?.kill();
         anim.tweenRot?.kill();
-        if (resync || (dx !== 0 && dz !== 0)) {
+        const movement = state.lastSuccessfulMove;
+        const missedMove = movement && !gridToWorld(...movement.from).equals(anim.targetPos);
+        if (resync || missedMove || (dx !== 0 && dz !== 0)) {
           // A missed multi-agent frame cannot safely interpolate a shortcut.
           amr.mesh.position.copy(targetWorld);
-          const movement = state.lastSuccessfulMove;
           amr.mesh.rotation.y = movement
             ? Math.atan2(movement.to[0] - movement.from[0], movement.to[1] - movement.from[1])
             : renderRotation;

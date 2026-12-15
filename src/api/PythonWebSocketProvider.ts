@@ -1,3 +1,4 @@
+import { resolveWsUrl } from './warehouseEndpoint';
 import { WarehouseState } from '../types/warehouse';
 
 type Connection = 'connecting' | 'live' | 'stale' | 'disconnected';
@@ -15,20 +16,15 @@ type Command =
   | { type: 'set_algorithm'; algorithm: LiveAlgorithm };
 
 export function getDefaultWsUrl(): string {
-  if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem('warehouse_ws_url');
-    if (saved) return saved;
+  const configured = import.meta.env.VITE_WAREHOUSE_WS_URL;
+  if (typeof window === 'undefined') return resolveWsUrl('localhost', null, configured);
+  let saved: string | null = null;
+  try {
+    saved = window.localStorage.getItem('warehouse_ws_url');
+  } catch {
+    // The hosted connection also works when storage is unavailable.
   }
-  if (import.meta.env.VITE_WAREHOUSE_WS_URL) {
-    return import.meta.env.VITE_WAREHOUSE_WS_URL;
-  }
-  if (typeof window !== 'undefined') {
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (!isLocal) {
-      return 'wss://marl-warehouse-backend.onrender.com/ws';
-    }
-  }
-  return 'ws://127.0.0.1:8000/ws';
+  return resolveWsUrl(window.location.hostname, saved, configured);
 }
 
 export class PythonWebSocketProvider {

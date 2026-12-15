@@ -17,7 +17,7 @@ export class ZoneSystem {
   }
 
   /**
-   * 1. Loading & Dispatch Zone (Delivery locations D01 - D04)
+   * 1. Decorative dispatch staging bays D01–D04
    */
   private createDispatchZone(): void {
     const dispatchGroup = new THREE.Group();
@@ -29,13 +29,13 @@ export class ZoneSystem {
     dispatchCols.forEach((col, idx) => {
       const worldPos = gridToWorld(col, dispatchRow);
 
-      // Floor target pad (Green glowing border)
+      // Neutral staging pad, distinct from live task markers.
       const padGeo = new THREE.PlaneGeometry(CELL_SIZE * 0.9, CELL_SIZE * 0.9);
       const padMat = new THREE.MeshStandardMaterial({
-        color: 0x10b981,
+        color: 0x475569,
         roughness: 0.3,
         metalness: 0.4,
-        emissive: 0x10b981,
+        emissive: 0x475569,
         emissiveIntensity: 0.25,
         transparent: true,
         opacity: 0.85
@@ -46,8 +46,8 @@ export class ZoneSystem {
       padMesh.position.set(worldPos.x, 0.02, worldPos.z);
       dispatchGroup.add(padMesh);
 
-      // Delivery ID Signage D01, D02...
-      this.createZoneSign(`D0${idx + 1}`, new THREE.Vector3(worldPos.x, 0.03, worldPos.z), 0x10b981);
+      // Static staging bay identifiers.
+      this.createZoneSign(`D0${idx + 1}`, new THREE.Vector3(worldPos.x, 0.03, worldPos.z), 0x94a3b8);
 
       // Roller Conveyor Belt structure behind delivery pad
       const conveyorGeo = new THREE.BoxGeometry(CELL_SIZE * 0.85, 0.4, 0.8);
@@ -64,7 +64,7 @@ export class ZoneSystem {
 
     // Overview Header Sign for Dispatch
     const mainPos = gridToWorld(9, 19);
-    this.createHeaderSign('DISPATCH & DELIVERY BAY', new THREE.Vector3(mainPos.x, 3.5, mainPos.z + 1.5), 0x10b981);
+    this.createHeaderSign('DISPATCH STAGING · D01–D04', new THREE.Vector3(mainPos.x, 3.5, mainPos.z + 1.5), 0x94a3b8);
 
     this.group.add(dispatchGroup);
   }

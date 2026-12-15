@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, Pause, Play, RotateCcw, Wifi, WifiOff, Settings } from 'lucide-react';
 import { WarehouseCanvas } from './components/WarehouseCanvas';
 import { LiveAlgorithm, PythonWebSocketProvider, WarehouseFeed, getDefaultWsUrl } from './api/PythonWebSocketProvider';
+import { HOSTED_WS_URL, LOCAL_WS_URL, resolveWsUrl } from './api/warehouseEndpoint';
 import { DemoStateProvider } from './state/DemoStateProvider';
 import { WarehouseSceneController } from './scene/WarehouseSceneController';
 import { PathVisibilityMode } from './scene/PathSystem';
@@ -135,14 +136,19 @@ export default function App() {
   const handleLivePause = () => {
     wsProvider.current?.send({ type: state?.simulationPaused ? (state.timestep ? 'resume' : 'start') : 'pause' });
   };
+  const demoRobot = (state?.qmixDemoMission || state?.qmixDemoSeed) ? state.robots.find(robot => robot.id === 'R01') : undefined;
+  const demoTask = demoRobot ? state?.tasks.find(task => task.assignedRobotId === demoRobot.id) : undefined;
+
   const handleLiveReset = () => { wsProvider.current?.send({ type: 'reset' }); };
 
   const handleSaveEndpoint = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = endpointInput.trim();
     if (trimmed) {
-      localStorage.setItem('warehouse_ws_url', trimmed);
-      setWsUrl(trimmed);
+      const endpoint = resolveWsUrl(window.location.hostname, trimmed, import.meta.env.VITE_WAREHOUSE_WS_URL);
+      localStorage.setItem('warehouse_ws_url', endpoint);
+      setWsUrl(endpoint);
+      setEndpointInput(endpoint);
       setShowEndpointSettings(false);
     }
   };
@@ -191,17 +197,17 @@ export default function App() {
             value={endpointInput}
             onChange={e => setEndpointInput(e.target.value)}
             style={{ flex: 1, maxWidth: 450, background: '#162730', color: '#fff', border: '1px solid #2b4c5b', padding: '4px 8px', borderRadius: 4, fontSize: '0.82rem' }}
-            placeholder="wss://marl-warehouse-backend.onrender.com/ws or ws://127.0.0.1:8000/ws"
+            placeholder={HOSTED_WS_URL}
           />
           <button type="submit" style={{ background: '#8be8c3', color: '#09151b', border: 'none', padding: '4px 12px', borderRadius: 4, fontWeight: 'bold', cursor: 'pointer' }}>
             Connect
           </button>
-          <button type="button" onClick={() => { setEndpointInput('wss://marl-warehouse-backend.onrender.com/ws'); }} style={{ background: '#223844', color: '#cddbd8', border: 'none', padding: '4px 8px', borderRadius: 4, cursor: 'pointer' }}>
-            Default Render
+          <button type="button" onClick={() => { setEndpointInput(HOSTED_WS_URL); }} style={{ background: '#223844', color: '#cddbd8', border: 'none', padding: '4px 8px', borderRadius: 4, cursor: 'pointer' }}>
+            Use hosted backend
           </button>
-          <button type="button" onClick={() => { setEndpointInput('ws://127.0.0.1:8000/ws'); }} style={{ background: '#223844', color: '#cddbd8', border: 'none', padding: '4px 8px', borderRadius: 4, cursor: 'pointer' }}>
+          {['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) && <button type="button" onClick={() => { setEndpointInput(LOCAL_WS_URL); }} style={{ background: '#223844', color: '#cddbd8', border: 'none', padding: '4px 8px', borderRadius: 4, cursor: 'pointer' }}>
             Localhost
-          </button>
+          </button>}
         </form>
       )}
 
@@ -236,7 +242,9 @@ export default function App() {
           </div>
           <div className="warehouse-legend">
             <span><i className="swatch pickup" /> Pickup</span>
-            <span><i className="swatch delivery" /> Delivery</span>
+            <span><i className="swatch delivery" /> Task drop-off (DELIVER)</span>
+            <span><i className="swatch charging" /> Charging (C01–C05)</span>
+            <span><i className="swatch staging" /> Dispatch staging (D01–D04)</span>
             <span><i className="swatch corridor" /> Worker exclusion</span>
             <span>Robot rings show movement and safety state</span>
             <span>Lines show executed routes</span>
@@ -290,7 +298,7 @@ export default function App() {
                 disabled={mode === 'live' && !interactive}
                 onClick={mode === 'live' ? handleLivePause : handleDemoPause}>
                 {(mode === 'demo' ? demoPaused : state?.simulationPaused)
-                  ? <><Play size={16} /> Resume</>
+                  ? <><Play size={16} /> {state?.timestep ? 'Resume' : 'Start'}</>
                   : <><Pause size={16} /> Pause</>}
               </button>
               <button
@@ -316,6 +324,14 @@ export default function App() {
             {state && <p className="episode-line">Episode {state.episode} · Step {state.timestep}{mode === 'demo' ? ' · Local sim' : !live ? ' · Last received' : ''}</p>}
             {state?.missionSeed && <p className="episode-line">Single-robot mission · Seed {state.missionSeed}</p>}
             {state?.referenceSeed && <p className="episode-line">Reference scenario · Seed {state.referenceSeed}</p>}
+            {(state?.qmixDemoMission || state?.qmixDemoSeed) && <p className="episode-line">QMIX demo mission · {state.robots.length} robots</p>}
+            {demoTask && <p className="episode-line" role="status">
+              Robot 1 · {demoTask.completedTimestep != null
+                ? `Delivered at step ${demoTask.completedTimestep}`
+                : demoTask.pickupTimestep != null
+                  ? `Carrying · picked up at step ${demoTask.pickupTimestep}`
+                  : 'Heading to pickup'}
+            </p>}
             <dl className="kpi-grid">{kpis.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           </section>
 

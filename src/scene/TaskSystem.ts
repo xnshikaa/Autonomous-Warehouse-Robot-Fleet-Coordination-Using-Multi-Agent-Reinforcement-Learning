@@ -8,6 +8,7 @@ interface TaskBeaconGroup {
   pickupRing: THREE.Mesh;
   pickupLabel: THREE.Mesh;
   deliveryRing: THREE.Mesh;
+  deliveryLabel: THREE.Mesh;
   pickupMat: THREE.MeshBasicMaterial;
   deliveryMat: THREE.MeshBasicMaterial;
 }
@@ -51,6 +52,8 @@ export class TaskSystem {
 
       beaconGroup.pickupRing.position.set(pPos.x, 0.04, pPos.z);
       beaconGroup.deliveryRing.position.set(dPos.x, 0.04, dPos.z);
+      beaconGroup.pickupLabel.position.set(pPos.x, 1.8, pPos.z);
+      beaconGroup.deliveryLabel.position.set(dPos.x, 1.8, dPos.z);
     });
 
     // Remove finished task beacons
@@ -96,9 +99,9 @@ export class TaskSystem {
     pickupRing.rotation.x = -Math.PI / 2;
     mainGroup.add(pickupRing);
 
-    // 2. Delivery Target Ring (Emerald Green)
+    // 2. Delivery target ring (lime green)
     const deliveryMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
+      color: 0x78dc4d,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.85
@@ -116,7 +119,7 @@ export class TaskSystem {
     pickupLabel.position.set(pPos.x, 1.8, pPos.z);
     mainGroup.add(pickupLabel);
 
-    const deliveryLabel = this.createBeaconLabel(`DELIVER ${task.id}`, 0x10b981);
+    const deliveryLabel = this.createBeaconLabel(`DELIVER ${task.id}`, 0x78dc4d);
     deliveryLabel.position.set(dPos.x, 1.8, dPos.z);
     mainGroup.add(deliveryLabel);
 
@@ -125,6 +128,7 @@ export class TaskSystem {
       pickupRing,
       pickupLabel,
       deliveryRing,
+      deliveryLabel,
       pickupMat,
       deliveryMat
     };

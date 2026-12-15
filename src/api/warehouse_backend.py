@@ -35,7 +35,8 @@ except ImportError:  # pragma: no cover - optional backend dependency
 logger = logging.getLogger(__name__)
 ALGORITHMS = ("QMIX", "IQL", "Rule-Based")
 FLEET_SIZES = (5, 10, 20)
-REFERENCE_SEEDS = {"QMIX": 310011, "IQL": 310001, "Rule-Based": 310011}
+QMIX_DEMO_SEED = 310043
+REFERENCE_SEEDS = {"QMIX": QMIX_DEMO_SEED, "IQL": 310001, "Rule-Based": 310011}
 
 
 class CommandValidationError(ValueError):
@@ -453,6 +454,11 @@ def create_app(
         reference_seed = REFERENCE_SEEDS[str(active_policy["source"])]
         reference_episode = env.episode
 
+    def is_qmix_demo() -> bool:
+        return (environment is None and env.num_robots in (5, 10)
+                and env.get_active_layout().layout_id == "standard"
+                and active_policy["source"] == "QMIX")
+
     def refresh_episode() -> None:
         nonlocal episode, travelled, delivery_steps, conflict_events, physical_contacts, recent_collisions, finished
         nonlocal pickup_steps, successful_moves, mission_seed
@@ -461,8 +467,17 @@ def create_app(
             if env.num_robots == 1 and not env.tasks:
                 mission_seed += 1
                 queue_mission(env, mission_seed)
+            elif is_qmix_demo() and env.num_robots == 10:
+                manifest = Path(__file__).resolve().parents[2] / "config" / "qmix_demo_n10.json"
+                queue = json.loads(manifest.read_text(encoding="utf-8"))["queue"]
+                for robot_id, (pickup, delivery) in enumerate(queue):
+                    env.add_task(robot_id + 1, tuple(pickup), tuple(delivery), robot_id)
             elif environment is None:
-                seed = reference_seed if reference_episode == env.episode else 300_000 + env.episode
+                seed = 300_000 + env.episode
+                if is_qmix_demo():
+                    seed = QMIX_DEMO_SEED
+                elif reference_episode == env.episode:
+                    seed = reference_seed
                 tasks = generate_task_assignments(env, Random(seed))
                 for task in tasks:
                     env.add_task(task.task_id, task.pickup_position, task.delivery_position, task.assigned_robot)
@@ -482,7 +497,13 @@ def create_app(
         nonlocal conflict_events, physical_contacts, recent_collisions, finished
         refresh_episode()
         previous = {robot.robot_id: robot.position for robot in env.robots}
-        _, _, finished, _ = adapter.step(action_provider())
+        actions = action_provider()
+        if is_qmix_demo():
+            # The policy still chooses every move for robots with active work.
+            for robot in env.robots:
+                if env._get_robot_task(robot.robot_id) is None:
+                    actions[robot.robot_id] = None
+        _, _, finished, _ = adapter.step(actions)
         positions = {robot.robot_id: robot.position for robot in env.robots}
         step = env.episode_manager.current_step
         for robot_id, position in positions.items():
@@ -514,7 +535,11 @@ def create_app(
         payload["recentCollisions"] = recent_collisions
         if env.num_robots == 1:
             payload["missionSeed"] = mission_seed
-        if reference_episode == env.episode:
+        if is_qmix_demo():
+            payload["qmixDemoMission"] = True
+            if env.num_robots == 5:
+                payload["qmixDemoSeed"] = QMIX_DEMO_SEED
+        elif reference_episode == env.episode:
             payload["referenceSeed"] = reference_seed
         for task, record in zip(env.tasks, payload["tasks"], strict=True):
             record["pickupTimestep"] = pickup_steps.get(task.task_id)
