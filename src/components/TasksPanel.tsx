@@ -23,9 +23,12 @@ const groupOf = (t: FleetTask): Group =>
   t.status === 'assigned' || t.status === 'picked_up' ? 'active'
     : t.status === 'pending' ? 'waiting' : t.status === 'delivered' ? 'completed' : 'failed';
 
-interface Props { tasks: FleetTask[]; scheduled: number; layout: FleetLayout | null; now: number }
+interface Props {
+  tasks: FleetTask[]; scheduled: number; layout: FleetLayout | null; now: number;
+  selected?: number | null; onSelect?: (task: number | null) => void;
+}
 
-export function TasksPanel({ tasks, scheduled, layout, now }: Props) {
+export function TasksPanel({ tasks, scheduled, layout, now, selected = null, onSelect }: Props) {
   const [group, setGroup] = useState<Group>('active');
   const names = useMemo(() => {
     const key = (c: [number, number]) => `${c[0]},${c[1]}`;
@@ -56,8 +59,8 @@ export function TasksPanel({ tasks, scheduled, layout, now }: Props) {
       <header className="tasks-header">
         <div>
           <h2 id="tasks-heading">Delivery tasks</h2>
-          <p className="muted">Each task is one item to carry from a pickup station to a delivery dock. A shared dispatcher assigns
-            the nearest free robot; the trained policy drives the robots.</p>
+          <p className="muted">Each task is one item to carry from a pickup station to a dock. A shared dispatcher assigns the
+            nearest free robot; the selected controller drives it. Select a task to light up its stations in 3D.</p>
         </div>
         <dl className="task-totals" data-testid="task-counts">
           <div><dt>Delivered</dt><dd>{counts.completed}<small> / {total}</small></dd></div>
@@ -84,7 +87,10 @@ export function TasksPanel({ tasks, scheduled, layout, now }: Props) {
           const stage = stageIndex(t);
           const age = (t.deliveredStep ?? now) - t.releaseStep;
           return (
-            <li key={t.id} className={`task-card ${t.status}`} data-testid="task-card">
+            <li key={t.id} className={`task-card ${t.status} ${selected === t.id ? 'selected' : ''}`} data-testid="task-card"
+              tabIndex={0} aria-pressed={selected === t.id} role="button" aria-label={`${taskLabel(t.id)}: ${STATUS_TEXT[t.status]}`}
+              onClick={() => onSelect?.(selected === t.id ? null : t.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect?.(selected === t.id ? null : t.id); } }}>
               <div className="task-card-top">
                 <span className="task-id">{taskLabel(t.id)}</span>
                 <span className={`badge ${t.status}`}>

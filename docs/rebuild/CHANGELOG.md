@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 3D digital twin (branch `redesign/digital-twin`, cut from `rebuild/qmix-end-to-end`)
+- New 3D scene (`src/twin/`) replacing `src/scene/` and `src/camera/`:
+  - procedural building, racks with instanced stock on shelf cells only, pickup pick-lights, dock conveyors and packing stations;
+  - detailed AMR robots with a LiDAR, status band, label and cargo;
+  - eased per-step motion with turning;
+  - route layers (driven trail, planner route when sent, target);
+  - load and unload animations driven by real events;
+  - camera presets with limits; hover and click picking; layers; automatic Light graphics.
+- UI rebuilt around the 3D view: top bar with controls, right rail with KPIs and Tasks/Events/Inspect/Developer tabs, legend; task selection lights up stations.
+- Server frames carry `plannedRoutes` (Rule-Based only; `null` for learned policies) with a test.
+- The client feeds every frame to the scene in order (no skipped steps under React batching).
+- E2E extended to 68 checks (layout audit, cargo vs backend, event-matched animations, smooth motion, picking, cameras, layers, GPU leaks, planner routes). See `docs/rebuild/DIGITAL_TWIN.md`.
+
 ## Final polish and audit
 - Dashboard: plain-language public view; session, checkpoint hash, run ids, latency and raw logs moved to a collapsed Technical details section; normal page scrolling; phone layout puts controls under the 3D view.
 - Tasks section redesigned (totals, Active/Waiting/Completed/Failed tabs, task cards with named stations, route bar and lifecycle stages, empty states, no horizontal scrolling).

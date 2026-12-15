@@ -1,0 +1,70 @@
+PASS  first visit connects to the live backend
+PASS  visitor gets a server-side session  — b809f938ca37
+PASS  default controller is QMIX with 5 robots
+PASS  public policy card names the controller in plain language  — Active controllerQMIX (cooperative multi-agent RL)A trained QMIX model for exactly 5 robot
+PASS  public policy card hides hashes and run ids
+PASS  technical details show the checkpoint the backend loaded  — qmix_n5.npz (trained for N=5)
+PASS  developer details are hidden by default
+PASS  tasks panel shows the released tasks before the start
+PASS  Start runs the backend simulation  — t=22
+PASS  progress shows the backend step
+PASS  pickup → delivery happens in the backend  — picked 5, delivered 1
+PASS  Operations: delivered count equals backend
+PASS  Safety: collisions, interventions, conflicts equal backend and are separate numbers  — collisions 0, interventions 2, conflicts 2
+PASS  Tasks: delivered total equals backend  — Delivered4/10Carrying1Waiting0Upcoming1
+PASS  Tasks: Active tab lists every active backend task  — active 5
+PASS  Tasks: Completed tab lists every delivered task
+PASS  Events: no duplicates, real order  — 29 shown in raw log, ids 0..28
+PASS  Events: page log ends with the backend’s latest event
+PASS  Events: timeline is plain language (no raw event types, JSON or stack traces)
+PASS  N=5 paused: all 5 robots rendered at backend cells  — step 39
+PASS  N=5 paused: robots that just moved face their direction of travel
+PASS  N=5 paused: a parcel is shown on exactly the robots the backend says are carrying  — 1 carrying
+PASS  Pause stops the backend clock
+PASS  Pause: rendered robots stay still
+PASS  layout: every rack, carton, station and wall stands on a shelf/obstacle cell or outside the grid  — 1028 solid objects checked; 
+PASS  Load/unload animations played only for real pickup/delivery events  — 9 animations for 9 pickup/delivery events after step 0; unmatched 0
+PASS  learned policy: planned routes drawn only if the backend sent them  — {"mode":"selected","trailSegments":0,"plannedMarks":0,"targets":0}
+PASS  legend explains that a learned policy has no planned route
+PASS  clicking a robot in 3D selects it and shows its real state  — R01Driving to Pickup P15 for T8Follow
+PASS  inspector shows the backend cell of the clicked robot  — DoingDriving to Pickup P15 for T8TaskT8Positioncell (10, 19)Heading toPickup P15Last moveDownSafety layerno intervention
+PASS  hovering a robot shows a tooltip
+PASS  camera presets: follow, inspect, reset, top-down, overview (camera stays above the floor)  — {"follow":true,"inspect":true,"overview":true,"top":true}
+PASS  motion is interpolated between cells (no teleporting)  — 58 samples, 285 in-between positions, largest step between samples 0.69 m (a cell is 2 m)
+PASS  after smooth motion, paused: all 5 robots rendered at backend cells  — step 49
+PASS  after smooth motion, paused: robots that just moved face their direction of travel
+PASS  after smooth motion, paused: a parcel is shown on exactly the robots the backend says are carrying  — 0 carrying
+PASS  layers: all-robot routes, hide racks, show grid  — trail segments 145, targets 4
+PASS  episode completes and the page says Completed  — delivered 10/10 at step 103
+PASS  timeline reports the episode end
+PASS  Start is disabled and "New episode" is offered
+NOTE  failed tasks — none occurred in this run (all delivered); the Failed tab shows its empty state
+PASS  Reset starts a new backend episode at step 0
+PASS  Reset clears the event timeline
+PASS  switch to 10 robots reconfigures the backend
+PASS  N=10 runs a checkpoint trained for 10 robots  — qmix_n10.npz
+PASS  N=10 paused: all 10 robots rendered at backend cells  — step 27
+PASS  N=10 paused: robots that just moved face their direction of travel
+PASS  N=10 paused: a parcel is shown on exactly the robots the backend says are carrying  — 8 carrying
+PASS  switch to 20 robots reconfigures the backend
+PASS  N=20 runs a checkpoint trained for 20 robots  — qmix_n20.npz
+PASS  N=20 paused: all 20 robots rendered at backend cells  — step 24
+PASS  N=20 paused: robots that just moved face their direction of travel
+PASS  N=20 paused: a parcel is shown on exactly the robots the backend says are carrying  — 11 carrying
+PASS  no GPU resource leak across fleet switches (geometries/textures stable)  — geometries 131→131, textures 70→70, live effects 0
+PASS  Rule-Based: drawn route marks equal the backend planner routes  — expected 118, drawn 118
+PASS  second visitor gets a different session  — b809f938ca37 vs 84c01c5e60d2
+PASS  visitor B running does not change visitor A  — A t=0 N=5; B t=20 N=5
+PASS  mobile: no horizontal scrolling
+PASS  mobile: controls come right after the warehouse view, before tasks
+PASS  desktop: no horizontal scrolling
+PASS  refresh opens a fresh session
+PASS  backend outage is shown clearly  —  Reconnecting…
+PASS  controls are disabled while disconnected
+PASS  the last state is marked as not live  — Connecting to the simulation server. The free server sleeps when idle and can take about a
+PASS  cold start: a new visitor sees a clear waiting message, not a fake simulation  — Connecting to the simulation server. The free server sleeps when idle and can take about a minute to
+PASS  cold start: the waiting visitor connects once the server is up
+PASS  existing visitor reconnects with a new session and is told why  — af1366453199 → 9c8a091d0f7d
+PASS  no unexpected browser console errors
+
+68/68 checks passed

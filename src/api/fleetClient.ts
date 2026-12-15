@@ -52,6 +52,8 @@ export interface FleetFrame {
   scenario: { split: string; index: number; horizon: number }; envVersion: string;
   state: { t: number; horizon: number; done: boolean; robots: FleetRobot[]; tasks: FleetTask[]; scheduledTasks: number };
   metrics: FleetMetrics; events: FleetEvent[];
+  /** routes the controller actually planned (Rule-Based only); null for learned policies, which plan no route */
+  plannedRoutes?: Record<string, [number, number][]> | null;
 }
 
 /** A real environment event (src/fleet/env.py `_emit`). ids are per episode, in order. */
@@ -114,6 +116,7 @@ export class FleetClient {
   private disposed = false;
   private wanted: { fleet_size: number; algorithm: Algorithm } = { fleet_size: 5, algorithm: 'QMIX' };
   private snap: ClientSnapshot;
+  private frameListeners = new Set<(frame: FleetFrame, events: FleetEvent[]) => void>();
 
   constructor(private notify: (s: ClientSnapshot) => void, private backendUrl = defaultBackendUrl()) {
     this.snap = { connection: 'connecting', config: null, frame: null, error: null, notice: null, backendUrl, eventLog: [] };
@@ -123,7 +126,10 @@ export class FleetClient {
   private update(changes: Partial<ClientSnapshot>) {
     if (changes.frame) changes = { ...changes, eventLog: this.mergeEvents(changes.frame) };
     this.snap = { ...this.snap, ...changes };
-    if (!this.disposed) this.notify(this.snap);
+    if (this.disposed) return;
+    // frame listeners (the 3D view) get every frame in order, even when React batches several into one render
+    if (changes.frame) this.frameListeners.forEach(fn => fn(changes.frame!, this.snap.eventLog));
+    this.notify(this.snap);
   }
 
   /** Keep the full event history of the current episode; a new session or episode starts a new log. */
@@ -231,6 +237,12 @@ export class FleetClient {
     } else {
       this.update({ error: 'Not connected to the backend; command not sent.' });
     }
+  }
+
+  /** Receive every frame synchronously, in arrival order. Returns an unsubscribe function. */
+  onFrame(fn: (frame: FleetFrame, events: FleetEvent[]) => void) {
+    this.frameListeners.add(fn);
+    return () => { this.frameListeners.delete(fn); };
   }
 
   dismissNotice() { this.update({ notice: null }); }

@@ -1,0 +1,348 @@
+{
+  "frontend": "http://127.0.0.1:4173",
+  "backend": "http://127.0.0.1:8000",
+  "at": "2026-12-15T12:37:31.137Z",
+  "results": [
+    {
+      "name": "first visit connects to the live backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "visitor gets a server-side session",
+      "ok": true,
+      "detail": "b809f938ca37"
+    },
+    {
+      "name": "default controller is QMIX with 5 robots",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "public policy card names the controller in plain language",
+      "ok": true,
+      "detail": "Active controllerQMIX (cooperative multi-agent RL)A trained QMIX model for exactly 5 robot"
+    },
+    {
+      "name": "public policy card hides hashes and run ids",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "technical details show the checkpoint the backend loaded",
+      "ok": true,
+      "detail": "qmix_n5.npz (trained for N=5)"
+    },
+    {
+      "name": "developer details are hidden by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tasks panel shows the released tasks before the start",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Start runs the backend simulation",
+      "ok": true,
+      "detail": "t=22"
+    },
+    {
+      "name": "progress shows the backend step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pickup → delivery happens in the backend",
+      "ok": true,
+      "detail": "picked 5, delivered 1"
+    },
+    {
+      "name": "Operations: delivered count equals backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Safety: collisions, interventions, conflicts equal backend and are separate numbers",
+      "ok": true,
+      "detail": "collisions 0, interventions 2, conflicts 2"
+    },
+    {
+      "name": "Tasks: delivered total equals backend",
+      "ok": true,
+      "detail": "Delivered4/10Carrying1Waiting0Upcoming1"
+    },
+    {
+      "name": "Tasks: Active tab lists every active backend task",
+      "ok": true,
+      "detail": "active 5"
+    },
+    {
+      "name": "Tasks: Completed tab lists every delivered task",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Events: no duplicates, real order",
+      "ok": true,
+      "detail": "29 shown in raw log, ids 0..28"
+    },
+    {
+      "name": "Events: page log ends with the backend’s latest event",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Events: timeline is plain language (no raw event types, JSON or stack traces)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=5 paused: all 5 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 39"
+    },
+    {
+      "name": "N=5 paused: robots that just moved face their direction of travel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=5 paused: a parcel is shown on exactly the robots the backend says are carrying",
+      "ok": true,
+      "detail": "1 carrying"
+    },
+    {
+      "name": "Pause stops the backend clock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Pause: rendered robots stay still",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "layout: every rack, carton, station and wall stands on a shelf/obstacle cell or outside the grid",
+      "ok": true,
+      "detail": "1028 solid objects checked; "
+    },
+    {
+      "name": "Load/unload animations played only for real pickup/delivery events",
+      "ok": true,
+      "detail": "9 animations for 9 pickup/delivery events after step 0; unmatched 0"
+    },
+    {
+      "name": "learned policy: planned routes drawn only if the backend sent them",
+      "ok": true,
+      "detail": "{\"mode\":\"selected\",\"trailSegments\":0,\"plannedMarks\":0,\"targets\":0}"
+    },
+    {
+      "name": "legend explains that a learned policy has no planned route",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking a robot in 3D selects it and shows its real state",
+      "ok": true,
+      "detail": "R01Driving to Pickup P15 for T8Follow"
+    },
+    {
+      "name": "inspector shows the backend cell of the clicked robot",
+      "ok": true,
+      "detail": "DoingDriving to Pickup P15 for T8TaskT8Positioncell (10, 19)Heading toPickup P15Last moveDownSafety layerno intervention"
+    },
+    {
+      "name": "hovering a robot shows a tooltip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "camera presets: follow, inspect, reset, top-down, overview (camera stays above the floor)",
+      "ok": true,
+      "detail": "{\"follow\":true,\"inspect\":true,\"overview\":true,\"top\":true}"
+    },
+    {
+      "name": "motion is interpolated between cells (no teleporting)",
+      "ok": true,
+      "detail": "58 samples, 285 in-between positions, largest step between samples 0.69 m (a cell is 2 m)"
+    },
+    {
+      "name": "after smooth motion, paused: all 5 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 49"
+    },
+    {
+      "name": "after smooth motion, paused: robots that just moved face their direction of travel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after smooth motion, paused: a parcel is shown on exactly the robots the backend says are carrying",
+      "ok": true,
+      "detail": "0 carrying"
+    },
+    {
+      "name": "layers: all-robot routes, hide racks, show grid",
+      "ok": true,
+      "detail": "trail segments 145, targets 4"
+    },
+    {
+      "name": "episode completes and the page says Completed",
+      "ok": true,
+      "detail": "delivered 10/10 at step 103"
+    },
+    {
+      "name": "timeline reports the episode end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Start is disabled and \"New episode\" is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed tasks",
+      "ok": true,
+      "note": true,
+      "detail": "none occurred in this run (all delivered); the Failed tab shows its empty state"
+    },
+    {
+      "name": "Reset starts a new backend episode at step 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reset clears the event timeline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switch to 10 robots reconfigures the backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=10 runs a checkpoint trained for 10 robots",
+      "ok": true,
+      "detail": "qmix_n10.npz"
+    },
+    {
+      "name": "N=10 paused: all 10 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 27"
+    },
+    {
+      "name": "N=10 paused: robots that just moved face their direction of travel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=10 paused: a parcel is shown on exactly the robots the backend says are carrying",
+      "ok": true,
+      "detail": "8 carrying"
+    },
+    {
+      "name": "switch to 20 robots reconfigures the backend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=20 runs a checkpoint trained for 20 robots",
+      "ok": true,
+      "detail": "qmix_n20.npz"
+    },
+    {
+      "name": "N=20 paused: all 20 robots rendered at backend cells",
+      "ok": true,
+      "detail": "step 24"
+    },
+    {
+      "name": "N=20 paused: robots that just moved face their direction of travel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N=20 paused: a parcel is shown on exactly the robots the backend says are carrying",
+      "ok": true,
+      "detail": "11 carrying"
+    },
+    {
+      "name": "no GPU resource leak across fleet switches (geometries/textures stable)",
+      "ok": true,
+      "detail": "geometries 131→131, textures 70→70, live effects 0"
+    },
+    {
+      "name": "Rule-Based: drawn route marks equal the backend planner routes",
+      "ok": true,
+      "detail": "expected 118, drawn 118"
+    },
+    {
+      "name": "second visitor gets a different session",
+      "ok": true,
+      "detail": "b809f938ca37 vs 84c01c5e60d2"
+    },
+    {
+      "name": "visitor B running does not change visitor A",
+      "ok": true,
+      "detail": "A t=0 N=5; B t=20 N=5"
+    },
+    {
+      "name": "mobile: no horizontal scrolling",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: controls come right after the warehouse view, before tasks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no horizontal scrolling",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "refresh opens a fresh session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "backend outage is shown clearly",
+      "ok": true,
+      "detail": " Reconnecting…"
+    },
+    {
+      "name": "controls are disabled while disconnected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the last state is marked as not live",
+      "ok": true,
+      "detail": "Connecting to the simulation server. The free server sleeps when idle and can take about a"
+    },
+    {
+      "name": "cold start: a new visitor sees a clear waiting message, not a fake simulation",
+      "ok": true,
+      "detail": "Connecting to the simulation server. The free server sleeps when idle and can take about a minute to"
+    },
+    {
+      "name": "cold start: the waiting visitor connects once the server is up",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "existing visitor reconnects with a new session and is told why",
+      "ok": true,
+      "detail": "af1366453199 → 9c8a091d0f7d"
+    },
+    {
+      "name": "no unexpected browser console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

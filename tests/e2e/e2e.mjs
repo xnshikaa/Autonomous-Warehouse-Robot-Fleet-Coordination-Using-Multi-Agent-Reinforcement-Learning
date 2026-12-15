@@ -62,6 +62,23 @@ async function renderedMatchesBackend(page, sid, label) {
   }
   check(`${label}: all ${frame.state.robots.length} robots rendered at backend cells`, debug && mismatches.length === 0,
     mismatches.length ? JSON.stringify(mismatches.slice(0, 3)) : `step ${frame.state.t}`);
+  const cargo = frame.state.robots.filter(r => {
+    const d = debug?.[`R${String(r.id + 1).padStart(2, '0')}`];
+    return !d || d.cargoVisible !== r.carrying;
+  });
+  const carrying = frame.state.robots.filter(r => r.carrying).length;
+  const HEAD = { 0: [0, -1], 1: [0, 1], 2: [-1, 0], 3: [1, 0] };
+  const wrong = frame.state.robots.filter(r => {
+    const d = debug?.[`R${String(r.id + 1).padStart(2, '0')}`];
+    if (!d || !(r.lastExecuted in HEAD)) return false;
+    const [dx, dz] = HEAD[r.lastExecuted];
+    const want = Math.atan2(dx, dz), diff = Math.atan2(Math.sin(d.heading - want), Math.cos(d.heading - want));
+    return Math.abs(diff) > 0.02;
+  });
+  check(`${label}: robots that just moved face their direction of travel`, debug && wrong.length === 0,
+    wrong.length ? JSON.stringify(wrong.slice(0, 3).map(r => [r.id, r.lastExecuted])) : '');
+  check(`${label}: a parcel is shown on exactly the robots the backend says are carrying`, debug && cargo.length === 0,
+    cargo.length ? JSON.stringify(cargo.slice(0, 3).map(r => [r.id, r.carrying])) : `${carrying} carrying`);
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-proxy-server'] });
@@ -86,7 +103,7 @@ try {
   const shownCkpt = await page.getByTestId('checkpoint-file').textContent().catch(() => null);
   check('technical details show the checkpoint the backend loaded', ALGORITHM === 'Rule-Based' || shownCkpt === frame.policy.checkpoint,
     `${shownCkpt} (trained for N=${frame.policy.trainedFleetSize})`);
-  check('technical details are collapsed by default', !(await page.getByTestId('technical-details').evaluate(e => e.open)));
+  check('developer details are hidden by default', await page.getByTestId('technical-details').evaluate(e => e.hidden));
   check('tasks panel shows the released tasks before the start', (await page.getByTestId('task-card').count()) > 0);
 
   // ---------------------------------------------------------------- run
@@ -110,8 +127,8 @@ try {
   const safety = await page.getByTestId('safety-kpis').textContent();
   const num = label => Number(new RegExp(`${label}\\s*(\\d+)`).exec(safety)?.[1]);
   check('Safety: collisions, interventions, conflicts equal backend and are separate numbers',
-    num('Physical collisions') === frame.metrics.physical_collisions && num('Safety interventions') === frame.metrics.safety_interventions
-    && num('Robot conflicts') === frame.metrics.conflict_events,
+    num('Collisions') === frame.metrics.physical_collisions && num('Interventions') === frame.metrics.safety_interventions
+    && num('Conflicts') === frame.metrics.conflict_events,
     `collisions ${frame.metrics.physical_collisions}, interventions ${frame.metrics.safety_interventions}, conflicts ${frame.metrics.conflict_events}`);
   const tasks = frame.state.tasks;
   const nDelivered = tasks.filter(t => t.status === 'delivered').length;
@@ -133,6 +150,94 @@ try {
   await renderedMatchesBackend(page, sid, 'N=5 paused');
   const t1 = frame.state.t; await sleep(1500);
   check('Pause stops the backend clock', (await backendFrame(sid)).state.t === t1);
+  const still = await page.evaluate(() => window.__warehouseDebug.robots());
+  await sleep(800);
+  check('Pause: rendered robots stay still', JSON.stringify(still) === JSON.stringify(await page.evaluate(() => window.__warehouseDebug.robots())));
+
+  // ---------------------------------------------------------------- 3D twin: events, routes, picking, cameras, layers
+  {
+    const audit = await page.evaluate(() => window.__warehouseDebug.footprintAudit());
+    check('layout: every rack, carton, station and wall stands on a shelf/obstacle cell or outside the grid',
+      audit.checked > 500 && audit.violationCount === 0, `${audit.checked} solid objects checked; ${audit.violations.join('; ')}`);
+    const info = await page.evaluate(() => window.__warehouseDebug.info());
+    const log = await rawEvents(page);
+    const byId = new Map(log.map(e => [e.id, e]));
+    const fake = info.played.filter(p => { const e = byId.get(p.event); return !e || e.type !== p.type || e.robot !== p.robot || e.task !== p.task; });
+    const realLoads = log.filter(e => (e.type === 'picked_up' || e.type === 'delivered') && e.t > 0).length;
+    check('Load/unload animations played only for real pickup/delivery events', info.played.length > 0 && fake.length === 0,
+      `${info.played.length} animations for ${realLoads} pickup/delivery events after step 0; unmatched ${fake.length}`);
+    check(`${ALGORITHM === 'Rule-Based' ? 'planner' : 'learned policy'}: planned routes drawn only if the backend sent them`,
+      ALGORITHM === 'Rule-Based' ? info.routes.plannedMarks > 0 : info.routes.plannedMarks === 0 && frame.plannedRoutes == null,
+      JSON.stringify(info.routes));
+    const legend = await page.locator('.stage-legend').textContent();
+    if (!/Driven trail/.test(legend)) { await page.getByRole('button', { name: 'Legend' }).click(); }
+    check('legend explains that a learned policy has no planned route', ALGORITHM === 'Rule-Based'
+      || /no planned route/.test(await page.locator('.stage-legend').textContent()));
+    if (/Driven trail/.test(await page.locator('.stage-legend').textContent())) await page.getByRole('button', { name: 'Legend' }).click();
+
+    // click a robot in the canvas -> it is selected and inspected
+    const target = frame.state.robots[0];
+    await page.getByRole('button', { name: /Top-down/ }).click();
+    await sleep(1600);
+    const pt = await page.evaluate(id => window.__warehouseDebug.screenOf(id), target.id);
+    await page.mouse.click(pt.x, pt.y);
+    await sleep(400);
+    const card = await page.getByTestId('selection-card').textContent().catch(() => '');
+    check('clicking a robot in 3D selects it and shows its real state', card.includes(`R${String(target.id + 1).padStart(2, '0')}`), card.slice(0, 80));
+    const inspectText = await page.locator('.robot-details').textContent().catch(() => '');
+    check('inspector shows the backend cell of the clicked robot', inspectText.includes(`cell (${target.x}, ${target.y})`), inspectText.slice(0, 120));
+    await page.mouse.move(pt.x, pt.y + 1); await page.mouse.move(pt.x, pt.y);
+    await sleep(500);
+    check('hovering a robot shows a tooltip', /R\d\d/.test(await page.locator('.hover-tip').textContent().catch(() => '')));
+
+    const views = {};
+    for (const [button, expect] of [[/^Follow$/, 'follow'], [/^Inspect$/, 'inspect'], [/Reset view/, 'overview'], [/Top-down/, 'top'], [/Overview/, 'overview']]) {
+      await page.locator('.stage-toolbar').getByRole('button', { name: button }).click();
+      await sleep(1500);
+      const i = await page.evaluate(() => window.__warehouseDebug.info());
+      views[expect] = i.camera === expect && i.cameraY >= 1.2;
+    }
+    check('camera presets: follow, inspect, reset, top-down, overview (camera stays above the floor)', Object.values(views).every(Boolean), JSON.stringify(views));
+    await page.screenshot({ path: `${OUT}/07-desktop-overview-selected.png` });
+
+    // motion: sample rendered positions while running at 2 steps/s
+    await page.getByLabel('Speed').selectOption('2');
+    await sleep(300);
+    await pressStart(page);
+    const samples = [];
+    const t0 = Date.now();
+    while (Date.now() - t0 < 4000) { samples.push(await page.evaluate(() => window.__warehouseDebug.robots())); await sleep(40); }
+    await pressPause(page);
+    await waitFor(async () => (await backendFrame(sid)).status === 'paused');
+    let maxJump = 0, between = 0;
+    for (let k = 1; k < samples.length; k++) {
+      for (const id of Object.keys(samples[k])) {
+        const a = samples[k - 1][id]?.world, b = samples[k][id].world;
+        if (!a) continue;
+        maxJump = Math.max(maxJump, Math.hypot(b[0] - a[0], b[1] - a[1]));
+        const off = v => Math.abs(((v / 2) % 1 + 1) % 1 - 0.5);   // 0.5 at a cell centre
+        if (off(b[0]) < 0.45 || off(b[1]) < 0.45) between++;
+      }
+    }
+    check('motion is interpolated between cells (no teleporting)', between > 0 && maxJump < 1.9,
+      `${samples.length} samples, ${between} in-between positions, largest step between samples ${maxJump.toFixed(2)} m (a cell is 2 m)`);
+    await renderedMatchesBackend(page, sid, 'after smooth motion, paused');
+    await page.getByLabel('Speed').selectOption('16');
+
+    // layer toggles change the scene
+    await page.getByRole('button', { name: 'Layers' }).click();
+    await page.getByLabel('Routes').selectOption('all');
+    await page.getByText('Racks and stock').click();
+    await page.getByText('Simulation grid').click();
+    await sleep(300);
+    const l = await page.evaluate(() => window.__warehouseDebug.info());
+    check('layers: all-robot routes, hide racks, show grid', l.routes.mode === 'all' && l.routes.trailSegments > 0 && !l.racksVisible && l.gridVisible,
+      `trail segments ${l.routes.trailSegments}, targets ${l.routes.targets}`);
+    await page.getByText('Racks and stock').click();
+    await page.getByText('Simulation grid').click();
+    await page.getByRole('button', { name: 'Layers' }).click();
+    await page.getByRole('tab', { name: 'Tasks' }).click();
+  }
   await page.screenshot({ path: `${OUT}/01-desktop-paused-n5.png`, fullPage: true });
 
   // ---------------------------------------------------------------- run to completion
@@ -175,6 +280,42 @@ try {
     await page.screenshot({ path: `${OUT}/03-desktop-n${n}.png` });
   }
 
+  // ---------------------------------------------------------------- GPU memory: switching fleets does not leak
+  {
+    const before = await page.evaluate(() => window.__warehouseDebug.info());
+    for (const n of [5, 20, 10, 5, 20]) {
+      await page.getByLabel('Fleet size').selectOption(String(n));
+      await waitFor(async () => (await backendFrame(sid)).fleetSize === n, 15000);
+      await sleep(700);
+    }
+    await sleep(3000);
+    const after = await page.evaluate(() => window.__warehouseDebug.info());
+    check('no GPU resource leak across fleet switches (geometries/textures stable)',
+      after.geometries <= before.geometries + 2 && after.textures <= before.textures + 2 && after.effects === 0,
+      `geometries ${before.geometries}→${after.geometries}, textures ${before.textures}→${after.textures}, live effects ${after.effects}`);
+  }
+
+  // ---------------------------------------------------------------- planner routes (Rule-Based) match the backend
+  {
+    await page.getByLabel('Fleet size').selectOption('5');
+    await waitFor(async () => (await backendFrame(sid)).fleetSize === 5, 15000);
+    await page.getByLabel('Algorithm').selectOption('Rule-Based');
+    await waitFor(async () => (await backendFrame(sid)).algorithm === 'Rule-Based', 15000);
+    await pressStart(page);
+    await waitFor(async () => (await backendFrame(sid)).state.t >= 12, 20000);
+    await pressPause(page);
+    await waitFor(async () => (await backendFrame(sid)).status === 'paused');
+    await sleep(800);
+    const f = await backendFrame(sid);
+    const i = await page.evaluate(() => window.__warehouseDebug.info());
+    const expected = Object.values(f.plannedRoutes ?? {}).reduce((a, r) => a + 2 * Math.max(0, r.length - 1), 0);
+    check('Rule-Based: drawn route marks equal the backend planner routes', expected > 0 && i.routes.plannedMarks === expected,
+      `expected ${expected}, drawn ${i.routes.plannedMarks}`);
+    await page.screenshot({ path: `${OUT}/08-rule-based-routes.png` });
+    await page.getByLabel('Algorithm').selectOption(ALGORITHM);
+    await waitFor(async () => (await backendFrame(sid)).algorithm === ALGORITHM, 15000);
+  }
+
   // ---------------------------------------------------------------- second visitor (mobile)
   const ctxB = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const pageB = await ctxB.newPage();
@@ -190,7 +331,7 @@ try {
   await waitFor(async () => (await backendFrame(sidB)).state.t >= 20, 20000);
   const afterA = await backendFrame(sid);
   const frameB = await backendFrame(sidB);
-  check('visitor B running does not change visitor A', afterA.state.t === beforeA.state.t && afterA.fleetSize === 20 && frameB.fleetSize === 5,
+  check('visitor B running does not change visitor A', afterA.state.t === beforeA.state.t && afterA.fleetSize === beforeA.fleetSize && afterA.algorithm === beforeA.algorithm && frameB.fleetSize === 5,
     `A t=${afterA.state.t} N=${afterA.fleetSize}; B t=${frameB.state.t} N=${frameB.fleetSize}`);
   check('mobile: no horizontal scrolling', await noHorizontalOverflow(pageB));
   const yControls = (await pageB.locator('.o-controls').boundingBox()).y;
