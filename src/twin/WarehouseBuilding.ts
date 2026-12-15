@@ -32,7 +32,7 @@ export class WarehouseBuilding {
     const w = b.maxX - b.minX, d = b.maxZ - b.minZ;
     const concrete = this.track(concreteTexture([w / 8, d / 8]));
     const slab = new THREE.Mesh(this.track(new THREE.PlaneGeometry(w, d)),
-      this.track(new THREE.MeshStandardMaterial({ map: concrete, roughness: 0.78, metalness: 0.05 })));
+      this.track(new THREE.MeshStandardMaterial({ map: concrete, roughness: 0.55, metalness: 0.12 })));
     slab.rotation.x = -Math.PI / 2;
     slab.position.set((b.minX + b.maxX) / 2, 0, (b.minZ + b.maxZ) / 2);
     slab.receiveShadow = true;
@@ -51,7 +51,7 @@ export class WarehouseBuilding {
     // rack and bench footprints: darker concrete with a yellow safety outline around each block
     g.fillStyle = 'rgba(40,44,50,0.35)';
     [...L.shelves, ...L.obstacles].forEach(([x, y]) => g.fillRect(...cellRect(x, y)));
-    g.strokeStyle = '#e8b923'; g.lineWidth = 5;
+    g.strokeStyle = 'rgba(255,138,61,0.85)'; g.lineWidth = 5;      // orange safety outline: no robot access
     [...L.shelves, ...L.obstacles].forEach(([x, y]) => {
       const blocked = (xx: number, yy: number) => isShelf(xx, yy) || isObstacle(xx, yy);
       const x0 = x * px, y0 = y * px, o = 4;
@@ -70,18 +70,23 @@ export class WarehouseBuilding {
       if (yRow != null && !isCorridor(x, yRow)) crossings.add(`${x},${yRow}`);
     }
     L.corridor.forEach(([x, y]) => {
-      g.fillStyle = 'rgba(46,140,88,0.78)'; g.fillRect(...cellRect(x, y));
-      g.fillStyle = 'rgba(255,255,255,0.9)';
+      // restricted for robots: deep red lane, diagonal hatching, orange edge lines
+      g.fillStyle = 'rgba(120,28,36,0.55)'; g.fillRect(...cellRect(x, y));
+      g.save(); g.beginPath(); g.rect(...cellRect(x, y)); g.clip();
+      g.strokeStyle = 'rgba(255,77,94,0.22)'; g.lineWidth = 8;
+      for (let k = -px; k < px * 2; k += 24) { g.beginPath(); g.moveTo(x * px + k, y * px); g.lineTo(x * px + k + px, y * px + px); g.stroke(); }
+      g.restore();
+      g.fillStyle = 'rgba(255,138,61,0.9)';
       g.fillRect(x * px, y * px + 3, px, 5); g.fillRect(x * px, y * px + px - 8, px, 5);
     });
     crossings.forEach(k => {
       const [x, y] = k.split(',').map(Number);
-      g.fillStyle = 'rgba(230,232,235,0.85)';
+      g.fillStyle = 'rgba(225,232,240,0.8)';
       for (let i = 0; i < 6; i++) g.fillRect(x * px + 6 + i * 15, y * px + 8, 8, px - 16);
     });
     if (L.corridor.length) {
       const yRow = L.corridor[0][1];
-      g.save(); g.fillStyle = 'rgba(255,255,255,0.88)'; g.font = `700 ${px * 0.32}px Inter, Arial, sans-serif`;
+      g.save(); g.fillStyle = 'rgba(255,200,190,0.85)'; g.font = `700 ${px * 0.32}px Inter, Arial, sans-serif`;
       g.textBaseline = 'middle';
       const runs: number[][] = [];
       L.corridor.map(c => c[0]).sort((a, b) => a - b).forEach(x => {
@@ -102,16 +107,16 @@ export class WarehouseBuilding {
       g.fillStyle = color; g.font = `800 ${px * 0.3}px Inter, Arial, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, (x + 0.5) * px, (y + 0.52) * px);
     };
-    L.pickup_stations.forEach(([x, y], i) => pad(x, y, '#f0a020', 'rgba(240,160,32,0.16)', `P${i + 1}`));
+    L.pickup_stations.forEach(([x, y], i) => pad(x, y, 'rgba(150,200,235,0.85)', 'rgba(120,170,220,0.10)', `P${i + 1}`));
     L.docks.forEach(([x, y], i) => {
-      pad(x, y, '#19a7a0', 'rgba(25,167,160,0.18)', `D${i + 1}`);
-      g.fillStyle = '#19a7a0';                                  // arrow out through the dock door
+      pad(x, y, '#22d3ee', 'rgba(34,211,238,0.12)', `D${i + 1}`);
+      g.fillStyle = '#22d3ee';                                  // arrow out through the dock door
       g.beginPath(); g.moveTo((x + 0.5) * px - 12, (y + 1) * px - 14); g.lineTo((x + 0.5) * px + 12, (y + 1) * px - 14);
       g.lineTo((x + 0.5) * px, (y + 1) * px - 2); g.fill();
     });
     // robot home slots
-    g.setLineDash([10, 8]); g.strokeStyle = 'rgba(80,140,230,0.8)'; g.lineWidth = 3;
-    L.starts.forEach(([x, y]) => g.strokeRect(x * px + 12, y * px + 12, px - 24, px - 24));
+    g.setLineDash([10, 8]); g.strokeStyle = 'rgba(34,211,238,0.4)'; g.lineWidth = 3;
+    L.starts.forEach(([x, y]) => { g.beginPath(); g.arc((x + 0.5) * px, (y + 0.5) * px, px * 0.36, 0, Math.PI * 2); g.stroke(); });
     g.setLineDash([]);
 
     const tex = this.track(new THREE.CanvasTexture(c));
@@ -129,15 +134,15 @@ export class WarehouseBuilding {
     for (let j = 0; j <= this.layout.height; j++) pts.push(-halfW, 0.02, -halfH + j * CELL, halfW, 0.02, -halfH + j * CELL);
     const geo = this.track(new THREE.BufferGeometry());
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    const lines = new THREE.LineSegments(geo, this.track(new THREE.LineBasicMaterial({ color: 0x2a3038, transparent: true, opacity: 0.18 })));
+    const lines = new THREE.LineSegments(geo, this.track(new THREE.LineBasicMaterial({ color: 0x8fc8ff, transparent: true, opacity: 0.14 })));
     lines.name = 'cell-grid';
     return lines;
   }
 
   private buildWalls() {
     const b = this.bounds, H = 8.5, L = this.layout;
-    const wallMat = this.track(new THREE.MeshStandardMaterial({ color: 0xc9ced3, roughness: 0.92, side: THREE.FrontSide }));
-    const bandMat = this.track(new THREE.MeshStandardMaterial({ color: 0x2f5d8a, roughness: 0.8 }));
+    const wallMat = this.track(new THREE.MeshStandardMaterial({ color: 0x3a4759, roughness: 0.88, side: THREE.FrontSide }));
+    const bandMat = this.track(new THREE.MeshStandardMaterial({ color: 0x1d4068, roughness: 0.75 }));
     const wall = (w: number, cx: number, cz: number, rotY: number) => {
       const m = new THREE.Mesh(this.track(new THREE.PlaneGeometry(w, H)), wallMat);
       m.position.set(cx, H / 2, cz); m.rotation.y = rotY; m.receiveShadow = true;
@@ -157,7 +162,7 @@ export class WarehouseBuilding {
     for (let x = b.minX; x <= b.maxX + 0.01; x += w / 6) spots.push([x, b.minZ + 0.3], [x, b.maxZ - 0.3]);
     for (let z = b.minZ + d / 6; z < b.maxZ - 0.5; z += d / 6) spots.push([b.minX + 0.3, z], [b.maxX - 0.3, z]);
     const col = new THREE.InstancedMesh(this.track(new THREE.BoxGeometry(0.45, H, 0.45)),
-      this.track(new THREE.MeshStandardMaterial({ color: 0x5b6672, roughness: 0.6, metalness: 0.4 })), spots.length);
+      this.track(new THREE.MeshStandardMaterial({ color: 0x3a4658, roughness: 0.55, metalness: 0.45 })), spots.length);
     const guard = new THREE.InstancedMesh(this.track(new THREE.BoxGeometry(0.6, 1.1, 0.6)),
       this.track(new THREE.MeshStandardMaterial({ color: 0xe2b521, roughness: 0.6 })), spots.length);
     const m4 = new THREE.Matrix4();

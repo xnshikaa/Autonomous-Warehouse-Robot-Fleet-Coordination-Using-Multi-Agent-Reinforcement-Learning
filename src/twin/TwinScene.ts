@@ -7,6 +7,7 @@ import { DockState, PickupState, StationSystem } from './StationSystem';
 import { FleetVisuals } from './FleetVisuals';
 import { RouteMode, RouteSystem } from './RouteSystem';
 import { CameraView, TwinCamera } from './TwinCamera';
+import { GlowKit } from './glow';
 
 export type Pick =
   | { kind: 'robot'; id: number }
@@ -44,6 +45,7 @@ export class TwinScene {
   readonly fleet: FleetVisuals;
   readonly routes: RouteSystem;
   private sun: THREE.DirectionalLight;
+  private glow = new GlowKit();
   private frameRef: FleetFrame | null = null;
   private streamKey = '';
   private lastT = -1;
@@ -67,28 +69,30 @@ export class TwinScene {
     this.renderer = new THREE.WebGLRenderer({ antialias: quality === 'high', powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.toneMappingExposure = 1.1;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.setSize(mount.clientWidth, mount.clientHeight);
     mount.appendChild(this.renderer.domElement);
     this.renderer.domElement.setAttribute('aria-label', '3D view of the warehouse');
 
-    this.scene.background = new THREE.Color('#cfd5db');
-    this.scene.fog = new THREE.Fog('#cfd5db', 70, 160);
+    // deep navy surroundings; fog fades the far hall into the same tone
+    this.scene.background = new THREE.Color('#0a1220');
+    this.scene.fog = new THREE.Fog('#0a1220', 85, 190);
 
     this.building = new WarehouseBuilding(layout);
     this.cam = new TwinCamera(this.renderer.domElement, this.building.bounds);
     this.cam.onViewChange = v => this.onViewChange?.(v);
-    this.racks = new RackSystem(layout);
-    this.stations = new StationSystem(layout);
+    this.racks = new RackSystem(layout, this.glow);
+    this.stations = new StationSystem(layout, this.glow);
     this.fleet = new FleetVisuals(layout);
     this.fleet.conveyorFor = c => this.stations.conveyorFor(c);
-    this.routes = new RouteSystem(layout);
+    this.routes = new RouteSystem(layout, this.glow);
     this.scene.add(this.building.group, this.racks.group, this.stations.group, this.routes.group, this.fleet.group, this.fleet.effects);
 
     // lighting: sky/ground fill, one shadow-casting key light, soft high-bay fill
-    this.scene.add(new THREE.HemisphereLight('#f4f7fb', '#6b6f75', 1.35));
-    this.sun = new THREE.DirectionalLight('#fff6e8', 1.9);
+    // cool blue sky fill, a neutral-warm key (keeps cartons warm and readable) and blue rim lights
+    this.scene.add(new THREE.HemisphereLight('#a9c4ec', '#141c28', 1.05));
+    this.sun = new THREE.DirectionalLight('#fff3e2', 2.1);
     this.sun.position.set(-18, 42, 14);
     this.sun.target.position.set(0, 0, 2);
     const sc = this.sun.shadow.camera as THREE.OrthographicCamera;
@@ -96,9 +100,14 @@ export class TwinScene {
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03;
     this.scene.add(this.sun, this.sun.target);
-    const fill = new THREE.DirectionalLight('#dfe8ff', 0.55);
-    fill.position.set(20, 25, -20);
+    const fill = new THREE.DirectionalLight('#5f8fe0', 0.7);
+    fill.position.set(22, 20, -24);
     this.scene.add(fill);
+    for (const [x, z] of [[-12, -6], [12, -6], [0, 12]] as const) {      // high-bay lamps with a cool cast, no shadows
+      const lamp = new THREE.PointLight('#9cc4ff', 30, 34, 1.6);
+      lamp.position.set(x, 9, z);
+      this.scene.add(lamp);
+    }
 
     this.setQuality(quality);
 
@@ -290,7 +299,7 @@ export class TwinScene {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh || !mesh.visible) return;
         const mat = mesh.material as THREE.Material;
-        if (!mat.visible || mesh.name === 'floor' || mesh.name === 'floor-markings') return;
+        if (!mat.visible || ['floor', 'floor-markings', 'glow-ring', 'glow-beam', 'contact-shadow'].includes(mesh.name)) return;   // light effects and decals are not solid
         if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
         const inst = mesh as THREE.InstancedMesh;
         if (inst.isInstancedMesh) {
@@ -322,7 +331,7 @@ export class TwinScene {
     el.removeEventListener('pointerup', this.onUp);
     el.removeEventListener('pointerleave', this.onLeave);
     this.cam.dispose();
-    this.fleet.dispose(); this.routes.dispose(); this.stations.dispose(); this.racks.dispose(); this.building.dispose();
+    this.fleet.dispose(); this.routes.dispose(); this.glow.dispose(); this.stations.dispose(); this.racks.dispose(); this.building.dispose();
     this.scene.traverse(o => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
     this.renderer.dispose();
     this.renderer.forceContextLoss();

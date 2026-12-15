@@ -2,15 +2,17 @@ import * as THREE from 'three';
 import type { FleetLayout } from '../api/fleetClient';
 import { CELL, cellToWorld, key, rng } from './coords';
 import { cardboardTexture, rollerTexture, signTexture } from './textures';
+import { ACCENT, GlowKit, disposeMarker, tintMarker } from './glow';
 
 export type PickupState = 'waiting' | 'assigned';
 export type DockState = 'assigned' | 'incoming';
 
-interface Indicator { halo: THREE.Mesh; light: THREE.Mesh; state: string | null; selected: boolean }
+interface Indicator { halo: THREE.Group; light: THREE.Mesh; state: string | null; selected: boolean; color: THREE.Color }
 
 const COLORS = {
-  pickupWaiting: new THREE.Color('#f0a020'), pickupAssigned: new THREE.Color('#f4c060'),
-  dockIncoming: new THREE.Color('#19c2b8'), dockAssigned: new THREE.Color('#5fb7b2'),
+  // a waiting item is an attention state (orange); anything a robot is already handling is cyan
+  pickupWaiting: ACCENT.orange, pickupAssigned: ACCENT.cyan,
+  dockIncoming: ACCENT.cyan, dockAssigned: ACCENT.cyanDim,
   off: new THREE.Color('#2a2f36'),
 };
 
@@ -29,7 +31,7 @@ export class StationSystem {
   private clock = 0;
   readonly packingBlocks: { id: string; cells: [number, number][]; center: THREE.Vector3 }[] = [];
 
-  constructor(private layout: FleetLayout) {
+  constructor(private layout: FleetLayout, private glow: GlowKit) {
     this.group.name = 'StationSystem';
     this.buildPickups();
     this.buildDocks();
@@ -39,12 +41,11 @@ export class StationSystem {
   private track<T extends { dispose(): void }>(x: T): T { this.disposables.push(x); return x; }
 
   private halo(color: THREE.Color) {
-    const m = new THREE.Mesh(this.haloGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.0, depthWrite: false }));
-    this.track(m.material as THREE.Material);
-    m.rotation.x = -Math.PI / 2; m.position.y = 0.03; m.visible = false;
+    const m = this.glow.marker(color, 2.3, 0.45, 0.9);
+    this.disposables.push({ dispose: () => disposeMarker(m) });
+    m.visible = false;
     return m;
   }
-  private haloGeo = this.track(new THREE.RingGeometry(0.72, 0.95, 40));
 
   private buildPickups() {
     const L = this.layout;
@@ -64,7 +65,7 @@ export class StationSystem {
       const halo = this.halo(COLORS.pickupWaiting);
       halo.position.x = c.x; halo.position.z = c.z;
       this.group.add(light, halo);
-      this.pickups.set(key([x, y]), { halo, light, state: null, selected: false });
+      this.pickups.set(key([x, y]), { halo, light, state: null, selected: false, color: COLORS.pickupWaiting });
       const hit = new THREE.Mesh(this.track(new THREE.BoxGeometry(CELL * 0.95, 0.25, CELL * 0.95)), this.invisible);
       hit.position.set(c.x, 0.12, c.z); hit.userData = { kind: 'pickup', id: i, cell: [x, y] };
       this.hitTargets.push(hit); this.group.add(hit);
@@ -103,7 +104,7 @@ export class StationSystem {
       const halo = this.halo(COLORS.dockIncoming);
       halo.position.x = c.x; halo.position.z = c.z;
       this.group.add(halo);
-      this.docks.set(key([x, y]), { halo, light, state: null, selected: false });
+      this.docks.set(key([x, y]), { halo, light, state: null, selected: false, color: COLORS.dockIncoming });
       this.conveyors.set(key([x, y]), {
         start: new THREE.Vector3(c.x, 0.84, halfH + 0.5), end: new THREE.Vector3(c.x, 0.84, wallZ - 0.4),
       });
@@ -151,6 +152,7 @@ export class StationSystem {
       const w = b.x - a.x + CELL - 0.3, d = b.z - a.z + CELL - 0.3;
       const center = new THREE.Vector3((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
       const g = new THREE.Group(); g.position.copy(center);
+      g.add(this.glow.blob(w + 1.0, d + 1.0));                 // contact shadow
       put(g, mat, 0, 0.015, 0, w, 0.03, d, false);
       // roller line through the middle (along X)
       const line = put(g, rollerMat, 0, 0.82, 0, w - 0.1, 0.06, 0.8);
@@ -196,10 +198,8 @@ export class StationSystem {
     ind.state = state; ind.selected = selected;
     const lm = ind.light.material as THREE.MeshStandardMaterial;
     lm.emissive.copy(state ? color : COLORS.off);
-    const hm = ind.halo.material as THREE.MeshBasicMaterial;
-    hm.color.copy(color);
+    ind.color = selected && !state ? ACCENT.cyan : color;
     ind.halo.visible = Boolean(state) || selected;
-    if (selected && !state) hm.color.set('#ffffff');
   }
 
   update(dt: number) {
@@ -207,8 +207,8 @@ export class StationSystem {
     const pulse = 0.55 + 0.35 * Math.sin(this.clock * 4);
     const set = (ind: Indicator) => {
       if (!ind.halo.visible) return;
-      const hm = ind.halo.material as THREE.MeshBasicMaterial;
-      hm.opacity = ind.selected ? 0.95 : ind.state === 'waiting' || ind.state === 'incoming' ? pulse : 0.45;
+      const o = ind.selected ? 1 : ind.state === 'waiting' || ind.state === 'incoming' ? pulse : 0.5;
+      tintMarker(ind.halo, ind.color, o, o * 0.35);
       ind.halo.scale.setScalar(ind.selected ? 1.12 : 1);
     };
     this.pickups.forEach(set); this.docks.forEach(set);

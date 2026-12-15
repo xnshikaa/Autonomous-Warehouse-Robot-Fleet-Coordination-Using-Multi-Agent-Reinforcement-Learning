@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { cardboardTexture, labelTexture } from './textures';
+import { ACCENT, GlowKit, disposeMarker, tintMarker } from './glow';
 
 export type RobotLight = 'idle' | 'to_pickup' | 'carrying' | 'blocked' | 'stuck';
 
 export const LIGHT_COLORS: Record<RobotLight, string> = {
-  idle: '#9fb4c8', to_pickup: '#f0a020', carrying: '#19c2b8', blocked: '#e5484d', stuck: '#e5484d',
+  idle: '#9fb4c8', to_pickup: '#f0a020', carrying: '#22e6f2', blocked: '#ff4d5e', stuck: '#ff4d5e',
 };
 
 /** Geometry and materials shared by every robot (one copy per scene). */
@@ -36,13 +37,15 @@ export class RobotKit {
   readonly lidarDot = new THREE.MeshBasicMaterial({ color: 0x46d1ff });
   readonly cargoMat = new THREE.MeshStandardMaterial({ map: cardboardTexture(), roughness: 0.88 });
   readonly hitMat = new THREE.MeshBasicMaterial({ visible: false });
-  readonly warnMat = new THREE.MeshBasicMaterial({ color: 0xffb020 });
+  readonly warnMat = new THREE.MeshBasicMaterial({ color: 0xff8a3d });
+  readonly glow = new GlowKit();
 
   dispose() {
     Object.values(this).forEach(v => {
       if (v instanceof THREE.BufferGeometry || v instanceof THREE.Material) v.dispose();
     });
     this.cargoMat.map?.dispose();
+    this.glow.dispose();
   }
 }
 
@@ -57,8 +60,10 @@ export class RobotModel {
   private lidar = new THREE.Group();
   private bandMat: THREE.MeshStandardMaterial;
   private accentMat: THREE.MeshStandardMaterial;
-  private ring: THREE.Mesh;
+  private ring: THREE.Group;          // bright cyan selection marker (ring + low glow wall)
+  private statusRing: THREE.Group;    // glow ring under the robot: cyan while working, red when held back
   private pulse: THREE.Mesh;
+  private selected = false;
   private warn: THREE.Mesh;
   private label: THREE.Sprite;
   private light: RobotLight = 'idle';
@@ -102,12 +107,16 @@ export class RobotModel {
     this.cargo = add(kit.cargo, kit.cargoMat, 0, 0.81, -0.05);
     this.cargo.visible = false;
 
-    this.ring = new THREE.Mesh(kit.ring, new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.95, depthWrite: false }));
-    this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.035; this.ring.visible = false;
-    this.pulse = new THREE.Mesh(kit.pulse, new THREE.MeshBasicMaterial({ color: 0xe5484d, transparent: true, opacity: 0, depthWrite: false }));
+    this.root.add(kit.glow.blob(1.7, 2.0));                       // contact shadow
+    this.statusRing = kit.glow.marker(ACCENT.cyan, 2.0, 0, 0.6);
+    this.statusRing.visible = false;
+    this.ring = kit.glow.marker(ACCENT.cyan, 2.7, 0.55, 1);
+    this.ring.visible = false;
+    this.pulse = new THREE.Mesh(kit.pulse, new THREE.MeshBasicMaterial({ color: ACCENT.red, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, toneMapped: false }));
     this.pulse.rotation.x = -Math.PI / 2; this.pulse.position.y = 0.04; this.pulse.visible = false;
-    this.own.push(this.ring.material as THREE.Material, this.pulse.material as THREE.Material);
-    this.root.add(this.ring, this.pulse);
+    this.own.push(this.pulse.material as THREE.Material, { dispose: () => { disposeMarker(this.ring); disposeMarker(this.statusRing); } });
+    this.root.add(this.statusRing, this.ring, this.pulse);
 
     this.warn = new THREE.Mesh(kit.warn, kit.warnMat);
     this.warn.position.y = 2.05; this.warn.rotation.x = Math.PI; this.warn.visible = false;
@@ -130,11 +139,16 @@ export class RobotModel {
   setLight(light: RobotLight) {
     this.light = light;
     this.bandMat.emissive.set(LIGHT_COLORS[light]);
+    // floor glow: none when idle, soft cyan going to pickup, bright cyan carrying, red when held back / stuck
+    this.statusRing.visible = light !== 'idle';
+    if (light === 'to_pickup') tintMarker(this.statusRing, ACCENT.cyanDim, 0.45);
+    else if (light === 'carrying') tintMarker(this.statusRing, ACCENT.cyan, 0.8);
+    else if (light !== 'idle') tintMarker(this.statusRing, ACCENT.red, 0.85);
     this.warn.visible = light === 'stuck';
   }
 
   setCarrying(on: boolean) { this.cargo.visible = on; }
-  setSelected(on: boolean) { this.ring.visible = on; }
+  setSelected(on: boolean) { this.selected = on; this.ring.visible = on; }
   setLabelVisible(on: boolean) { this.label.visible = on; }
 
   /** One short red ring pulse: the safety layer held this robot back on this step. */
@@ -147,6 +161,11 @@ export class RobotModel {
     if (this.light === 'blocked' || this.light === 'stuck') {
       this.bandMat.emissiveIntensity = 0.8 + 0.8 * Math.max(0, Math.sin(this.time * 9));
     } else this.bandMat.emissiveIntensity = 1.4;
+    if (this.selected) {
+      const k = 0.5 + 0.5 * Math.sin(this.time * 3);
+      tintMarker(this.ring, ACCENT.cyan, 0.75 + 0.25 * k, 0.22 + 0.15 * k);
+    }
+    if (this.light === 'blocked' || this.light === 'stuck') tintMarker(this.statusRing, ACCENT.red, 0.55 + 0.4 * Math.max(0, Math.sin(this.time * 9)));
     if (this.warn.visible) this.warn.position.y = 2.05 + Math.sin(this.time * 4) * 0.06;
     if (this.pulseT >= 0) {
       this.pulseT += dt;

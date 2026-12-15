@@ -20,19 +20,19 @@ function toTexture(c: HTMLCanvasElement, repeat?: [number, number]) {
 /** Polished concrete with subtle speckle and saw-cut joints. */
 export function concreteTexture(repeat: [number, number]) {
   const [c, g] = canvas(512, 512);
-  g.fillStyle = '#8d9196'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = '#465264'; g.fillRect(0, 0, 512, 512);           // cool blue-grey sealed concrete
   const r = rng(7);
   for (let i = 0; i < 9000; i++) {
-    const v = 120 + Math.floor(r() * 50);
-    g.fillStyle = `rgba(${v},${v + 2},${v + 5},${0.08 + r() * 0.1})`;
+    const v = 60 + Math.floor(r() * 45);
+    g.fillStyle = `rgba(${v},${v + 10},${v + 24},${0.1 + r() * 0.12})`;
     g.fillRect(r() * 512, r() * 512, 1 + r() * 2, 1 + r() * 2);
   }
   for (let i = 0; i < 18; i++) {
     const grd = g.createRadialGradient(r() * 512, r() * 512, 0, r() * 512, r() * 512, 60 + r() * 120);
-    grd.addColorStop(0, 'rgba(255,255,255,0.05)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    grd.addColorStop(0, 'rgba(170,200,240,0.05)'); grd.addColorStop(1, 'rgba(170,200,240,0)');
     g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
   }
-  g.strokeStyle = 'rgba(60,62,66,0.35)'; g.lineWidth = 2;
+  g.strokeStyle = 'rgba(20,28,40,0.45)'; g.lineWidth = 2;
   g.strokeRect(0, 0, 512, 512);
   return toTexture(c, repeat);
 }
@@ -90,4 +90,37 @@ export function rollerTexture() {
     g.fillStyle = grd; g.fillRect(0, i * 16 + 1, 64, 12);
   }
   return toTexture(c, [1, 1]);
+}
+
+/** Soft glowing ring (transparent centre) used for floor markers; tinted by the material colour. */
+export function glowRingTexture() {
+  const [c, g] = canvas(256, 256);
+  const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grd.addColorStop(0.0, 'rgba(255,255,255,0)');
+  grd.addColorStop(0.52, 'rgba(255,255,255,0.05)');
+  grd.addColorStop(0.72, 'rgba(255,255,255,0.55)');
+  grd.addColorStop(0.78, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.84, 'rgba(255,255,255,0.5)');
+  grd.addColorStop(1.0, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  return t;
+}
+
+/** Vertical fade for the low glowing "beacon" walls around active markers. */
+export function beamTexture() {
+  const [c, g] = canvas(4, 64);
+  const grd = g.createLinearGradient(0, 64, 0, 0);
+  grd.addColorStop(0, 'rgba(255,255,255,0.9)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 4, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+/** Dark soft blob: contact shadow / ambient occlusion under racks, benches and robots. */
+export function blobTexture() {
+  const [c, g] = canvas(128, 128);
+  const grd = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(0,0,0,0.75)'); grd.addColorStop(0.6, 'rgba(0,0,0,0.35)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
 }

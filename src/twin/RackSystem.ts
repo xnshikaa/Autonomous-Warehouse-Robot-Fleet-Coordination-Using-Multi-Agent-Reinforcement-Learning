@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { FleetLayout } from '../api/fleetClient';
 import { CELL, cellToWorld, key, rng } from './coords';
 import { cardboardTexture, signTexture } from './textures';
+import type { GlowKit } from './glow';
 
 export interface RackBlock { id: string; cells: [number, number][]; alongZ: boolean; center: THREE.Vector3 }
 
@@ -49,7 +50,7 @@ export class RackSystem {
   private boxCount = 0;
   private disposables: { dispose(): void }[] = [];
 
-  constructor(private layout: FleetLayout) {
+  constructor(private layout: FleetLayout, private glow?: GlowKit) {
     this.group.name = 'RackSystem';
     this.blocks = rackBlocks(layout);
     this.build();
@@ -143,6 +144,11 @@ export class RackSystem {
         this.track(new THREE.MeshBasicMaterial({ visible: false })));
       hit.position.set(block.center.x, TOP / 2, block.center.z);
       hit.userData = { kind: 'rack', id: block.id };
+      if (this.glow) {                                           // contact shadow / ambient occlusion on the floor
+        const blob = this.glow.blob(maxC.x - minC.x + CELL + 1.0, maxC.z - minC.z + CELL + 1.0, 0.7);
+        blob.position.set(block.center.x, 0.006, block.center.z);
+        this.group.add(blob);
+      }
       this.hitTargets.push(hit);
       this.group.add(hit);
     }

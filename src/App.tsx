@@ -32,7 +32,7 @@ const BLOCK_TEXT: Record<string, string> = {
   robot_conflict: 'yielded to another robot', swap: 'avoided a head-on swap', occupied: 'next cell occupied',
   corridor: 'kept out of the worker walkway', static: 'kept away from a rack or wall',
 };
-type Tab = 'tasks' | 'events' | 'inspect' | 'developer';
+type Tab = 'tasks' | 'events' | 'inspect';
 
 function policySummary(policy: PolicyInfo, fleetSize: number): string {
   if (policy.algorithm === 'Rule-Based') {
@@ -100,9 +100,17 @@ export default function App() {
   const [legendOpen, setLegendOpen] = useState(() => window.innerHeight >= 980 && window.innerWidth >= 1100);
   const stageRef = useRef<HTMLDivElement>(null);
 
+  const snapRef = useRef<ClientSnapshot | null>(null);
+  snapRef.current = snap;
   useEffect(() => {
     const c = new FleetClient(setSnap);
     client.current = c;
+    // Read-only hooks for the end-to-end tests (nothing of this is shown on the page).
+    (window as unknown as { __fleetDebug?: unknown }).__fleetDebug = {
+      session: () => snapRef.current?.frame?.sessionId ?? null,
+      checkpoint: () => snapRef.current?.frame?.policy.checkpoint ?? null,
+      events: () => (snapRef.current?.eventLog ?? []).slice(-80),
+    };
     return () => c.dispose();
   }, []);
 
@@ -340,12 +348,12 @@ export default function App() {
               <li><i style={{ background: LIGHT_COLORS.carrying }} /> Carrying to dock</li>
               <li><i style={{ background: LIGHT_COLORS.idle }} /> Idle</li>
               <li><i style={{ background: LIGHT_COLORS.blocked }} /> Held back / stuck</li>
-              <li><i className="sq amber" /> Pickup with work</li>
-              <li><i className="sq teal" /> Dock expecting item</li>
-              <li><i className="sq green" /> Worker walkway (cross at stripes)</li>
+              <li><i className="oring" /> Item waiting at pickup</li>
+              <li><i className="ring" /> Robot on its way / dock expecting item</li>
+              <li><i className="sq red" /> Worker walkway, no robots (cross at stripes)</li>
               {routeMode !== 'off' && <>
                 <li><i className="line" /> Driven trail</li>
-                <li><i className="sq frame" /> Robot’s current target</li>
+                <li><i className="ring" /> Robot’s current target</li>
                 {!learned ? <li><i className="chev" /> Planned route (from the planner)</li>
                   : <li className="note">{algorithm} decides one step at a time, so it has no planned route to show.</li>}
               </>}
@@ -401,7 +409,7 @@ export default function App() {
           </section>
 
           <div className="rail-tabs" role="tablist" aria-label="Panels">
-            {([['tasks', 'Tasks'], ['events', 'Events'], ['inspect', 'Inspect'], ['developer', 'Developer']] as [Tab, string][]).map(([k, label]) => (
+            {([['tasks', 'Tasks'], ['events', 'Events'], ['inspect', 'Inspect']] as [Tab, string][]).map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>))}
           </div>
 
@@ -438,32 +446,6 @@ export default function App() {
                 <strong>{inspected.title}</strong>
                 <ul>{inspected.lines.map(l => <li key={l}>{l}</li>)}</ul>
               </div>}
-            </section>
-          </div>
-          <div className="rail-panel" hidden={tab !== 'developer'} data-testid="technical-details">
-            <section className="tech" aria-labelledby="dev-heading">
-              <h2 id="dev-heading">Developer details</h2>
-              <dl className="tech-list">
-                <div><dt>Server</dt><dd>{snap?.backendUrl || 'not configured'} ({snap?.connection ?? '—'})</dd></div>
-                {frame && <>
-                  <div><dt>Session</dt><dd data-testid="session-id">{frame.sessionId}</dd></div>
-                  <div><dt>Scenario</dt><dd>{frame.scenario.split} #{frame.scenario.index} · {frame.envVersion}</dd></div>
-                  <div><dt>Decision time</dt><dd>{fmt(frame.decisionMs, 2)} ms per step</dd></div>
-                  <div><dt>Planned routes</dt><dd>{frame.plannedRoutes == null ? 'none (learned policy)' : `${Object.values(frame.plannedRoutes).filter(r => r.length).length} robots`}</dd></div>
-                </>}
-                {policy?.checkpoint && <>
-                  <div><dt>Checkpoint</dt><dd data-testid="checkpoint-file">{policy.checkpoint}</dd></div>
-                  <div><dt>sha256</dt><dd>{policy.sha256}</dd></div>
-                  <div><dt>Trained for</dt><dd>N={policy.trainedFleetSize ?? '?'} · {policy.envVersion ?? ''}</dd></div>
-                  <div><dt>Training run</dt><dd>{policy.runId} · seed {policy.trainingSeed} · episode {policy.episode}</dd></div>
-                </>}
-                {m && <div><dt>Interventions</dt><dd>{Object.entries(m.interventions).map(([k, v]) => `${k.replace('_', ' ')} ${v}`).join(' · ')}</dd></div>}
-                {m && <div><dt>Waiting split</dt><dd>chose to wait {m.voluntary_wait_steps} · held back {m.blocked_steps}</dd></div>}
-                <div><dt>Graphics</dt><dd>{quality}{autoLow ? ' (lowered automatically)' : ''}</dd></div>
-                {rawError && <div><dt>Last error</dt><dd>{rawError}</dd></div>}
-              </dl>
-              <h3 className="sub-heading">Raw event log ({snap?.eventLog.length ?? 0})</h3>
-              <pre className="raw-log">{(snap?.eventLog ?? []).slice(-80).map(e => JSON.stringify(e)).join('\n')}</pre>
             </section>
           </div>
         </aside>

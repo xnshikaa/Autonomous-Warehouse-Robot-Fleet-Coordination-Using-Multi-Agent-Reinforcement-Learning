@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { FleetLayout, FleetRobot } from '../api/fleetClient';
 import { CELL, cellToWorld } from './coords';
+import { ACCENT, GlowKit } from './glow';
 
 export type RouteMode = 'off' | 'selected' | 'all';
 
@@ -11,7 +12,8 @@ const MAX_ROBOTS = 24;
  * Route layers, each drawn only from backend data and visually distinct:
  * - driven trail: solid ribbon over the cells the robot actually occupied (from received frames);
  * - planned route: dashed chevrons, only when the backend sends one (Rule-Based planner);
- * - current target: square marker on the robot's target cell (pickup or dock) from the frame.
+ * - current target: glowing cyan ring on the robot's target cell (pickup or dock) from the frame.
+ * The selected robot's trail, route and target are drawn in bright cyan.
  * Learned policies (QMIX, IQL) choose one move per step and have no route, so none is drawn for them.
  */
 export class RouteSystem {
@@ -25,7 +27,7 @@ export class RouteSystem {
   private last: { robots: FleetRobot[]; routes: Record<string, [number, number][]> | null; accent: (id: number) => string } | null = null;
   private disposables: { dispose(): void }[] = [];
 
-  constructor(private layout: FleetLayout) {
+  constructor(private layout: FleetLayout, glow: GlowKit) {
     this.group.name = 'RouteSystem';
     const plane = this.track(new THREE.PlaneGeometry(1, 1)); plane.rotateX(-Math.PI / 2);
     const chevron = this.track(new THREE.ShapeGeometry(new THREE.Shape([
@@ -33,16 +35,17 @@ export class RouteSystem {
       new THREE.Vector2(0.22, -0.02), new THREE.Vector2(0, 0.24), new THREE.Vector2(-0.22, -0.02),
     ])));
     chevron.rotateZ(Math.PI); chevron.rotateX(-Math.PI / 2);   // tip along +Z, facing up
-    const frame = this.track(new THREE.RingGeometry(0.62, 0.8, 4, 1)); frame.rotateX(-Math.PI / 2); frame.rotateY(Math.PI / 4);
     const mk = (geo: THREE.BufferGeometry, n: number, opacity: number, y: number, name: string) => {
       const m = new THREE.InstancedMesh(geo, this.track(new THREE.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false })), n);
       m.count = 0; m.position.y = y; m.name = name; m.frustumCulled = false; m.renderOrder = 2;
       m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       this.group.add(m); return m;
     };
-    this.trailMesh = mk(plane, MAX_ROBOTS * TRAIL_LEN, 0.55, 0.045, 'driven-trails');
+    this.trailMesh = mk(plane, MAX_ROBOTS * TRAIL_LEN, 0.7, 0.045, 'driven-trails');
     this.planMesh = mk(chevron, MAX_ROBOTS * 160, 0.95, 0.055, 'planned-routes');
-    this.targetMesh = mk(frame, MAX_ROBOTS, 0.95, 0.05, 'targets');
+    this.targetMesh = mk(glow.ringGeo, MAX_ROBOTS, 1, 0.05, 'targets');
+    const tm = this.targetMesh.material as THREE.MeshBasicMaterial;
+    tm.map = glow.ringTex; tm.blending = THREE.AdditiveBlending; tm.toneMapped = false;
   }
 
   private track<T extends { dispose(): void }>(x: T): T { this.disposables.push(x); return x; }
@@ -80,10 +83,11 @@ export class RouteSystem {
     if (!this.last || this.mode === 'off') return this.flush();
     const show = (id: number) => this.mode === 'all' || id === this.selected;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-    const up = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), floor = new THREE.Color('#8d9196');
+    const up = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), floor = new THREE.Color('#3e4a5c');
     for (const r of this.last.robots) {
       if (!show(r.id)) continue;
-      const accent = this.last.accent(r.id);
+      const sel = r.id === this.selected;
+      const accent = sel ? '#22e6f2' : this.last.accent(r.id);
       // driven trail: ribbon segments between consecutive cells, fading with age
       const tr = this.trails.get(r.id) ?? [];
       for (let i = 1; i < tr.length && this.trailMesh.count < this.trailMesh.instanceMatrix.count; i++) {
@@ -93,7 +97,7 @@ export class RouteSystem {
         m.compose(p, q, s.set(0.16, 1, CELL + 0.16));
         const k = this.trailMesh.count++;
         this.trailMesh.setMatrixAt(k, m);
-        this.trailMesh.setColorAt(k, col.set(accent).lerp(floor, 0.75 * (1 - i / tr.length)));
+        this.trailMesh.setColorAt(k, col.set(accent).lerp(floor, (sel ? 0.5 : 0.75) * (1 - i / tr.length)));
       }
       // planned route from the backend, if any
       const plan = this.last.routes?.[String(r.id)] ?? [];
@@ -110,9 +114,9 @@ export class RouteSystem {
       // current target cell (pickup or dock) for robots with a task
       if (r.task != null) {
         const t = cellToWorld(r.target[0], r.target[1], this.layout);
-        m.compose(t, new THREE.Quaternion(), s.set(1, 1, 1));
+        m.compose(t, new THREE.Quaternion(), s.setScalar(sel ? 2.2 : 1.8));
         const k = this.targetMesh.count++;
-        this.targetMesh.setMatrixAt(k, m); this.targetMesh.setColorAt(k, col.set(accent));
+        this.targetMesh.setMatrixAt(k, m); this.targetMesh.setColorAt(k, col.copy(ACCENT.cyan).multiplyScalar(sel ? 1 : 0.6));
       }
     }
     this.flush();

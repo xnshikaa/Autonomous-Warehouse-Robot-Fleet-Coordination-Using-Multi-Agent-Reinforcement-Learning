@@ -6,6 +6,23 @@ The only backend change is that frames now carry `plannedRoutes`. These are the 
 
 ![Overview, 20 robots, QMIX](twin/overview-n20.png)
 
+## Look
+
+The hall uses a cool blue-grey palette: sealed blue-grey concrete, navy surroundings and fog, a cool sky fill, blue high-bay lamps and blue rim light. A neutral-warm key light casts shadows and keeps the cardboard and racking warm and readable. Soft contact shadows sit under racks, benches and robots.
+
+Accents follow one rule:
+- **Cyan** means live operations. It covers:
+  - glowing rings under working robots;
+  - a pulsing cyan ring with a low glow wall for the selected robot, plus its bright cyan trail, route and target;
+  - glowing rings at docks expecting an item and at pickups a robot is heading to.
+- **Red and orange** mean attention or restriction. They cover:
+  - the walkway, which is a red hatched lane robots may not use;
+  - orange no-access outlines around racks and benches;
+  - an orange ring for an item still waiting for a robot;
+  - red rings and pulses for robots held back by the safety layer or stuck.
+
+Pulsing is restrained and only appears on markers that reflect a real state.
+
 ## What is in the scene
 
 | Area | What you see | Where it comes from |
@@ -48,10 +65,11 @@ An automated layout audit (`footprintAudit`, run in the E2E test) checks about 1
   - *Tasks:* select a task to light up its pickup, dock and robot.
   - *Events:* the real event timeline.
   - *Inspect:* robot or place details.
-  - *Developer:* session, checkpoint, sha256, run id, planned-route status, raw event log.
+
+  There is no developer panel on the public page (removed at Nimit's request). The E2E test reads the session, checkpoint and event log through read-only `window.__fleetDebug` hooks instead; the checkpoint is also visible in `/api/sessions/{id}`.
 - **Graphics:** High has shadows and all cartons. Light has no shadows, 1× pixel ratio and about 55% of the cartons.
   - Light is chosen automatically for software renderers, low-memory devices and small touch screens.
-  - It is also chosen after 4 s below about 24 fps; the Developer tab says when that happened.
+  - It is also chosen after 4 s below about 24 fps; the Layers panel says when that happened.
   - `?quality=high|low` pins the preset.
 - **Small screens:** the layout stacks (controls, 3D view, statistics, tabs) with no horizontal scrolling.
 

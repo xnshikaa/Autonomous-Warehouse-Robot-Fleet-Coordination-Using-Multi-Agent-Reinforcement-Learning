@@ -1,7 +1,7 @@
 {
   "frontend": "http://127.0.0.1:4173",
   "backend": "http://127.0.0.1:8000",
-  "at": "2026-12-15T12:37:31.137Z",
+  "at": "2026-12-15T13:11:43.655Z",
   "results": [
     {
       "name": "first visit connects to the live backend",
@@ -11,7 +11,7 @@
     {
       "name": "visitor gets a server-side session",
       "ok": true,
-      "detail": "b809f938ca37"
+      "detail": "658dcc5f1ccf"
     },
     {
       "name": "default controller is QMIX with 5 robots",
@@ -29,12 +29,12 @@
       "detail": ""
     },
     {
-      "name": "technical details show the checkpoint the backend loaded",
+      "name": "page runs the checkpoint the backend loaded",
       "ok": true,
       "detail": "qmix_n5.npz (trained for N=5)"
     },
     {
-      "name": "developer details are hidden by default",
+      "name": "no developer panel on the public page",
       "ok": true,
       "detail": ""
     },
@@ -46,7 +46,7 @@
     {
       "name": "Start runs the backend simulation",
       "ok": true,
-      "detail": "t=22"
+      "detail": "t=23"
     },
     {
       "name": "progress shows the backend step",
@@ -66,17 +66,17 @@
     {
       "name": "Safety: collisions, interventions, conflicts equal backend and are separate numbers",
       "ok": true,
-      "detail": "collisions 0, interventions 2, conflicts 2"
+      "detail": "collisions 0, interventions 3, conflicts 3"
     },
     {
       "name": "Tasks: delivered total equals backend",
       "ok": true,
-      "detail": "Delivered4/10Carrying1Waiting0Upcoming1"
+      "detail": "Delivered4/10Carrying1Waiting0Upcoming2"
     },
     {
       "name": "Tasks: Active tab lists every active backend task",
       "ok": true,
-      "detail": "active 5"
+      "detail": "active 4"
     },
     {
       "name": "Tasks: Completed tab lists every delivered task",
@@ -86,7 +86,7 @@
     {
       "name": "Events: no duplicates, real order",
       "ok": true,
-      "detail": "29 shown in raw log, ids 0..28"
+      "detail": "28 shown in raw log, ids 0..27"
     },
     {
       "name": "Events: page log ends with the backend’s latest event",
@@ -101,7 +101,7 @@
     {
       "name": "N=5 paused: all 5 robots rendered at backend cells",
       "ok": true,
-      "detail": "step 39"
+      "detail": "step 45"
     },
     {
       "name": "N=5 paused: robots that just moved face their direction of travel",
@@ -146,12 +146,12 @@
     {
       "name": "clicking a robot in 3D selects it and shows its real state",
       "ok": true,
-      "detail": "R01Driving to Pickup P15 for T8Follow"
+      "detail": "R01Idle (no task)Follow"
     },
     {
       "name": "inspector shows the backend cell of the clicked robot",
       "ok": true,
-      "detail": "DoingDriving to Pickup P15 for T8TaskT8Positioncell (10, 19)Heading toPickup P15Last moveDownSafety layerno intervention"
+      "detail": "DoingIdle (no task)TasknonePositioncell (18, 19)Heading to—Last moveLeftSafety layerno interventionStuckno"
     },
     {
       "name": "hovering a robot shows a tooltip",
@@ -166,12 +166,12 @@
     {
       "name": "motion is interpolated between cells (no teleporting)",
       "ok": true,
-      "detail": "58 samples, 285 in-between positions, largest step between samples 0.69 m (a cell is 2 m)"
+      "detail": "45 samples, 220 in-between positions, largest step between samples 0.84 m (a cell is 2 m)"
     },
     {
       "name": "after smooth motion, paused: all 5 robots rendered at backend cells",
       "ok": true,
-      "detail": "step 49"
+      "detail": "step 55"
     },
     {
       "name": "after smooth motion, paused: robots that just moved face their direction of travel",
@@ -181,7 +181,7 @@
     {
       "name": "after smooth motion, paused: a parcel is shown on exactly the robots the backend says are carrying",
       "ok": true,
-      "detail": "0 carrying"
+      "detail": "1 carrying"
     },
     {
       "name": "layers: all-robot routes, hide racks, show grid",
@@ -191,7 +191,7 @@
     {
       "name": "episode completes and the page says Completed",
       "ok": true,
-      "detail": "delivered 10/10 at step 103"
+      "detail": "delivered 10/10 at step 117"
     },
     {
       "name": "timeline reports the episode end",
@@ -232,7 +232,7 @@
     {
       "name": "N=10 paused: all 10 robots rendered at backend cells",
       "ok": true,
-      "detail": "step 27"
+      "detail": "step 25"
     },
     {
       "name": "N=10 paused: robots that just moved face their direction of travel",
@@ -242,7 +242,7 @@
     {
       "name": "N=10 paused: a parcel is shown on exactly the robots the backend says are carrying",
       "ok": true,
-      "detail": "8 carrying"
+      "detail": "9 carrying"
     },
     {
       "name": "switch to 20 robots reconfigures the backend",
@@ -257,7 +257,7 @@
     {
       "name": "N=20 paused: all 20 robots rendered at backend cells",
       "ok": true,
-      "detail": "step 24"
+      "detail": "step 23"
     },
     {
       "name": "N=20 paused: robots that just moved face their direction of travel",
@@ -267,27 +267,27 @@
     {
       "name": "N=20 paused: a parcel is shown on exactly the robots the backend says are carrying",
       "ok": true,
-      "detail": "11 carrying"
+      "detail": "14 carrying"
     },
     {
       "name": "no GPU resource leak across fleet switches (geometries/textures stable)",
       "ok": true,
-      "detail": "geometries 131→131, textures 70→70, live effects 0"
+      "detail": "geometries 134→134, textures 76→76, live effects 0"
     },
     {
       "name": "Rule-Based: drawn route marks equal the backend planner routes",
       "ok": true,
-      "detail": "expected 118, drawn 118"
+      "detail": "expected 130, drawn 130"
     },
     {
       "name": "second visitor gets a different session",
       "ok": true,
-      "detail": "b809f938ca37 vs 84c01c5e60d2"
+      "detail": "658dcc5f1ccf vs fc0a5544abd9"
     },
     {
       "name": "visitor B running does not change visitor A",
       "ok": true,
-      "detail": "A t=0 N=5; B t=20 N=5"
+      "detail": "A t=0 N=5; B t=22 N=5"
     },
     {
       "name": "mobile: no horizontal scrolling",
@@ -337,7 +337,7 @@
     {
       "name": "existing visitor reconnects with a new session and is told why",
       "ok": true,
-      "detail": "af1366453199 → 9c8a091d0f7d"
+      "detail": "15b5441ce6e3 → f444f72e87db"
     },
     {
       "name": "no unexpected browser console errors",

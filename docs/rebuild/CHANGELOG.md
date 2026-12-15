@@ -2,6 +2,13 @@
 
 Newest first.
 
+## Visual refinement (branch `redesign/digital-twin`)
+- The Developer tab was removed from the public page. Tests now read the session, checkpoint and events through hidden `window.__fleetDebug` hooks.
+- The scene now uses a cool blue-grey and navy palette with blue-toned lighting and contact shadows.
+- Additive cyan glow rings mark working robots, targets, the docks and pickups being served, and the selected robot (pulsing, with a low glow wall).
+- Red and orange mark the restricted walkway, no-access outlines, waiting items and held-back robots.
+- Geometry, layout, simulation and backend are unchanged. The E2E suite passes 68/68 and pytest passes 359.
+
 ## 3D digital twin (branch `redesign/digital-twin`, cut from `rebuild/qmix-end-to-end`)
 - New 3D scene (`src/twin/`) replacing `src/scene/` and `src/camera/`:
   - procedural building, racks with instanced stock on shelf cells only, pickup pick-lights, dock conveyors and packing stations;

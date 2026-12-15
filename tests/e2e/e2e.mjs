@@ -26,7 +26,7 @@ const check = (name, ok, detail = '') => {
 const note = (name, detail) => { results.push({ name, ok: true, note: true, detail }); console.log(`NOTE  ${name} — ${detail}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const sessionId = page => page.getByTestId('session-id').textContent().catch(() => null);
+const sessionId = page => page.evaluate(() => window.__fleetDebug?.session() ?? null).catch(() => null);
 async function backendFrame(sid) {
   const r = await fetch(`${BACKEND}/api/sessions/${sid}`).catch(() => null);
   return r?.ok ? r.json() : null;
@@ -45,8 +45,7 @@ async function waitFor(fn, timeout = 30000, every = 250) {
 const pressStart = page => page.getByRole('button', { name: /^(Start|Resume)$/ }).click();
 const pressPause = page => page.getByRole('button', { name: /^Pause$/ }).click();
 async function rawEvents(page) {
-  const text = await page.locator('.raw-log').textContent();
-  return text.split('\n').filter(Boolean).map(l => JSON.parse(l));
+  return page.evaluate(() => window.__fleetDebug.events());
 }
 const noHorizontalOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
@@ -100,10 +99,11 @@ try {
   const policyText = await page.getByTestId('policy-info').textContent();
   check('public policy card names the controller in plain language', policyText.includes(ALGORITHM) && /5 robots|planner/.test(policyText), policyText.slice(0, 90));
   check('public policy card hides hashes and run ids', !/sha256|_s\d|\.npz/.test(policyText));
-  const shownCkpt = await page.getByTestId('checkpoint-file').textContent().catch(() => null);
-  check('technical details show the checkpoint the backend loaded', ALGORITHM === 'Rule-Based' || shownCkpt === frame.policy.checkpoint,
+  const shownCkpt = await page.evaluate(() => window.__fleetDebug.checkpoint());
+  check('page runs the checkpoint the backend loaded', ALGORITHM === 'Rule-Based' || shownCkpt === frame.policy.checkpoint,
     `${shownCkpt} (trained for N=${frame.policy.trainedFleetSize})`);
-  check('developer details are hidden by default', await page.getByTestId('technical-details').evaluate(e => e.hidden));
+  check('no developer panel on the public page', (await page.getByRole('tab', { name: 'Developer' }).count()) === 0
+    && !/sha256|Session/.test(await page.locator('.rail').textContent()));
   check('tasks panel shows the released tasks before the start', (await page.getByTestId('task-card').count()) > 0);
 
   // ---------------------------------------------------------------- run
