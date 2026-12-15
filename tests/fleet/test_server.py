@@ -154,3 +154,27 @@ def test_backend_restart_loses_sessions_cleanly(trained_registry):
     with TestClient(create_app(trained_registry)) as c2:   # new process state
         assert c2.get(f"/api/sessions/{sid}").status_code == 404
         assert c2.post("/api/sessions", json={"fleet_size": 5, "algorithm": "QMIX"}).status_code == 200
+
+
+def test_planned_routes_only_for_planning_controllers(client):
+    """Rule-Based frames carry the planner's real routes (starting at the robot, unit steps); learned policies send none."""
+    q = client.post("/api/sessions", json={"fleet_size": 5, "algorithm": "QMIX"}).json()
+    assert q["plannedRoutes"] is None
+    sid = client.post("/api/sessions", json={"fleet_size": 5, "algorithm": "Rule-Based", "speed": 20}).json()["sessionId"]
+    checked = 0
+    with client.websocket_connect(f"/ws/sessions/{sid}") as ws:
+        ws.receive_json()
+        ws.send_text(json.dumps({"type": "start"}))
+        for _ in range(40):
+            f = ws.receive_json()
+            routes = f["plannedRoutes"]
+            assert isinstance(routes, dict)
+            for r in f["state"]["robots"]:
+                cells = routes.get(str(r["id"]), [])
+                if not cells:
+                    continue
+                assert tuple(cells[0]) == (r["x"], r["y"])
+                for a, b in zip(cells, cells[1:]):
+                    assert abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
+                checked += 1
+    assert checked > 20

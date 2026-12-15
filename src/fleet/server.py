@@ -165,6 +165,19 @@ class Session:
         if done:
             self.status = "finished"
 
+    def _planned_routes(self) -> dict[str, list] | None:
+        routes = getattr(self.policy, "routes", None)
+        if routes is None:
+            return None
+        out = {}
+        for rid, path in routes.items():
+            pos = self.env.robots[rid].pos
+            cells = [list(c) for c in path]
+            if cells and tuple(cells[0]) != pos and pos in [tuple(c) for c in cells]:
+                cells = cells[[tuple(c) for c in cells].index(pos):]     # drop the part already driven
+            out[str(rid)] = cells if cells and tuple(cells[0]) == pos else []
+        return out
+
     def frame(self) -> dict[str, Any]:
         self.seq += 1
         metrics = self.env.episode_metrics()
@@ -177,6 +190,9 @@ class Session:
             # real environment events (task lifecycle, safety blocks, stuck robots), newest last;
             # ids are per episode so the client can merge frames without duplicates
             "events": self.env.events[-EVENTS_PER_FRAME:],
+            # routes exist only for controllers that plan them (Rule-Based BFS); learned policies choose
+            # one move per step and have no route, so none is sent
+            "plannedRoutes": self._planned_routes(),
         }
 
 
